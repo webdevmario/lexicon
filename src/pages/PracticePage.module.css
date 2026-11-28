@@ -333,3 +333,21 @@
     transform: rotate(360deg);
   }
 }
+
+@media (max-width: 720px) {
+  .title {
+    font-size: 1.6rem;
+  }
+
+  .stateCard {
+    padding: var(--space-2xl) var(--space-lg);
+  }
+
+  .questionCard {
+    padding: var(--space-lg) var(--space-md);
+  }
+
+  .prompt {
+    font-size: 1.05rem;
+  }
+}

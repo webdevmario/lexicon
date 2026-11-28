@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useSearchStore } from "@/stores/searchStore";
 import styles from "./WordChip.module.css";
 
 interface WordChipProps {
@@ -7,12 +7,12 @@ interface WordChipProps {
 }
 
 export default function WordChip({ word, variant = "default" }: WordChipProps) {
-  const navigate = useNavigate();
+  const openSearch = useSearchStore((s) => s.open);
 
   return (
     <button
       className={`${styles.chip} ${styles[variant]}`}
-      onClick={() => navigate(`/search?q=${encodeURIComponent(word)}`)}
+      onClick={() => openSearch(word)}
     >
       {word}
     </button>

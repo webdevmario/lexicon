@@ -208,8 +208,14 @@
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* ── Synonyms ────────────────────────────── */
@@ -290,4 +296,26 @@
 
 .sourceLink:hover {
   color: var(--text-tertiary);
+}
+
+@media (max-width: 720px) {
+  .card {
+    padding: var(--space-lg) var(--space-md);
+  }
+
+  .word {
+    font-size: 2.1rem;
+    overflow-wrap: anywhere;
+  }
+
+  .actions {
+    position: relative;
+    flex-wrap: wrap;
+    margin-bottom: var(--space-lg);
+  }
+
+  /* Anchor the list menu to the actions row so it can't run off the right edge */
+  .listMenuWrap {
+    position: static;
+  }
 }

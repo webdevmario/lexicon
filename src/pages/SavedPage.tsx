@@ -1,5 +1,4 @@
 import { useState, useMemo, useRef, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
 import {
   Heart,
   Search,
@@ -9,24 +8,21 @@ import {
   Plus,
   Trash2,
   ChevronRight,
+  ChevronLeft,
+  Pencil,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useWordStore } from "@/stores/wordStore";
 import { useWordLookup } from "@/hooks/useWordLookup";
 import { useListStore, type WordList } from "@/stores/listStore";
+import { useSearchStore } from "@/stores/searchStore";
 import WordCard from "@/components/WordCard";
 import WordModal from "@/components/WordModal";
 import EmptyState from "@/components/EmptyState";
 import styles from "./SavedPage.module.css";
 
 /** A single row in the word list */
-function WordRow({
-  word,
-  onOpen,
-}: {
-  word: string;
-  onOpen: () => void;
-}) {
+function WordRow({ word, onOpen }: { word: string; onOpen: () => void }) {
   const { data } = useWordLookup(word);
   const entry = data?.[0];
   const firstDef = entry?.meanings[0]?.definitions[0]?.definition;
@@ -42,22 +38,14 @@ function WordRow({
       transition={{ duration: 0.15 }}
     >
       <span className={styles.wordRowWord}>{word}</span>
-      <span className={styles.wordRowDef}>
-        {firstDef ?? ""}
-      </span>
+      <span className={styles.wordRowDef}>{firstDef ?? ""}</span>
       <ChevronRight size={14} className={styles.wordRowChevron} />
     </motion.button>
   );
 }
 
 /** A single list card on the saved page */
-function ListCard({
-  list,
-  onOpen,
-}: {
-  list: WordList;
-  onOpen: () => void;
-}) {
+function ListCard({ list, onOpen }: { list: WordList; onOpen: () => void }) {
   return (
     <motion.button
       className={styles.listCard}
@@ -78,14 +66,8 @@ function ListCard({
 }
 
 /** Detail view when a list is opened */
-function ListDetail({
-  list,
-  onBack,
-}: {
-  list: WordList;
-  onBack: () => void;
-}) {
-  const { removeWordFromList, deleteList, renameList } = useListStore();
+function ListDetail({ list, onBack }: { list: WordList; onBack: () => void }) {
+  const { deleteList, renameList } = useListStore();
   const [modalWord, setModalWord] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState(list.name);
@@ -100,6 +82,8 @@ function ListDetail({
   };
 
   const handleDelete = () => {
+    if (!window.confirm(`Delete the list "${list.name}"? Saved words stay saved.`))
+      return;
     onBack();
     deleteList(list.id);
   };
@@ -109,7 +93,7 @@ function ListDetail({
       <header className={styles.header}>
         <div className={styles.headerLeft}>
           <button className={styles.backBtn} onClick={onBack}>
-            <ChevronRight size={16} style={{ transform: "rotate(180deg)" }} />
+            <ChevronLeft size={16} />
             Back
           </button>
           {isEditing ? (
@@ -128,11 +112,15 @@ function ListDetail({
               autoFocus
             />
           ) : (
-            <h2
-              className={styles.title}
-              onDoubleClick={() => setIsEditing(true)}
-            >
+            <h2 className={styles.title} onDoubleClick={() => setIsEditing(true)}>
               {list.name}
+              <button
+                className={styles.renameBtn}
+                onClick={() => setIsEditing(true)}
+                aria-label="Rename list"
+              >
+                <Pencil size={14} strokeWidth={2} />
+              </button>
             </h2>
           )}
           <span className={styles.count}>
@@ -157,11 +145,7 @@ function ListDetail({
         <div className={styles.wordList}>
           <AnimatePresence mode="popLayout">
             {list.words.map((word) => (
-              <WordRow
-                key={word}
-                word={word}
-                onOpen={() => setModalWord(word)}
-              />
+              <WordRow key={word} word={word} onOpen={() => setModalWord(word)} />
             ))}
           </AnimatePresence>
         </div>
@@ -173,17 +157,15 @@ function ListDetail({
             <div className={styles.spinner} />
           </div>
         )}
-        {modalEntry.data && modalEntry.data[0] && (
-          <WordCard entry={modalEntry.data[0]} />
-        )}
+        {modalEntry.data && modalEntry.data[0] && <WordCard entry={modalEntry.data[0]} />}
       </WordModal>
     </div>
   );
 }
 
 export default function SavedPage() {
-  const navigate = useNavigate();
-  const { getSavedWords, removeWord, exportData, importData } = useWordStore();
+  const openSearch = useSearchStore((s) => s.open);
+  const { getSavedWords, exportData, importData } = useWordStore();
   const { lists, createList } = useListStore();
   const savedWords = getSavedWords();
   const [search, setSearch] = useState("");
@@ -196,9 +178,7 @@ export default function SavedPage() {
 
   const modalEntry = useWordLookup(modalWord ?? undefined);
 
-  const activeList = activeListId
-    ? lists.find((l) => l.id === activeListId)
-    : null;
+  const activeList = activeListId ? lists.find((l) => l.id === activeListId) : null;
 
   const sorted = useMemo(() => {
     const alpha = [...savedWords].sort((a, b) => a.word.localeCompare(b.word));
@@ -254,12 +234,7 @@ export default function SavedPage() {
 
   // Show list detail view
   if (activeList) {
-    return (
-      <ListDetail
-        list={activeList}
-        onBack={() => setActiveListId(null)}
-      />
-    );
+    return <ListDetail list={activeList} onBack={() => setActiveListId(null)} />;
   }
 
   if (savedWords.length === 0) {
@@ -288,10 +263,7 @@ export default function SavedPage() {
         <section className={styles.listsSection}>
           <div className={styles.listsSectionHeader}>
             <h3 className={styles.listsSectionTitle}>Lists</h3>
-            <button
-              className={styles.newListBtn}
-              onClick={() => setShowNewList(true)}
-            >
+            <button className={styles.newListBtn} onClick={() => setShowNewList(true)}>
               <Plus size={14} strokeWidth={2.5} />
             </button>
           </div>
@@ -332,7 +304,7 @@ export default function SavedPage() {
           title="No saved words yet"
           description="Heart any word while browsing, or import a collection."
           action={
-            <button className={styles.ctaBtn} onClick={() => navigate("/search")}>
+            <button className={styles.ctaBtn} onClick={() => openSearch()}>
               Start looking up words
             </button>
           }
@@ -378,10 +350,7 @@ export default function SavedPage() {
       <section className={styles.listsSection}>
         <div className={styles.listsSectionHeader}>
           <h3 className={styles.listsSectionTitle}>Lists</h3>
-          <button
-            className={styles.newListBtn}
-            onClick={() => setShowNewList(true)}
-          >
+          <button className={styles.newListBtn} onClick={() => setShowNewList(true)}>
             <Plus size={14} strokeWidth={2.5} />
           </button>
         </div>
@@ -408,11 +377,7 @@ export default function SavedPage() {
         )}
         <div className={styles.listGrid}>
           {lists.map((list) => (
-            <ListCard
-              key={list.id}
-              list={list}
-              onOpen={() => setActiveListId(list.id)}
-            />
+            <ListCard key={list.id} list={list} onOpen={() => setActiveListId(list.id)} />
           ))}
         </div>
       </section>
@@ -466,9 +431,7 @@ export default function SavedPage() {
             <div className={styles.spinner} />
           </div>
         )}
-        {modalEntry.data && modalEntry.data[0] && (
-          <WordCard entry={modalEntry.data[0]} />
-        )}
+        {modalEntry.data && modalEntry.data[0] && <WordCard entry={modalEntry.data[0]} />}
       </WordModal>
     </div>
   );

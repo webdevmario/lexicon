@@ -1,4 +1,5 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useMemo } from "react";
+import { useQueries } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import {
   GraduationCap,
@@ -10,38 +11,45 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useWordStore } from "@/stores/wordStore";
-import { useWordLookup } from "@/hooks/useWordLookup";
+import { wordQueryOptions } from "@/hooks/useWordLookup";
+import { useSearchStore } from "@/stores/searchStore";
 import { generateQuiz } from "@/lib/quiz";
 import EmptyState from "@/components/EmptyState";
-import type { QuizQuestion, WordEntry } from "@/types";
+import type { QuizQuestion, SavedWord, WordEntry } from "@/types";
 import styles from "./PracticePage.module.css";
 
-/** Small helper to fetch entries for multiple words */
-function useMultiWordLookup(words: string[]) {
-  const results = new Map<string, WordEntry>();
-  let pending = 0;
-  const queries = words.map((w) => {
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    const { data, isLoading } = useWordLookup(w);
-    if (data && data[0]) results.set(w, data[0]);
-    if (isLoading) pending++;
-    return data;
-  });
+type QueryResult = { data?: WordEntry[]; isPending: boolean };
 
-  // Consider loaded once we have at least 4 entries or nothing is actively fetching
-  const loading = pending > 0 && results.size < 4;
-  return { entries: results, loading };
+/** Stable combine function, so the result only changes when a query changes */
+function combineEntries(results: QueryResult[]) {
+  const entries = new Map<string, WordEntry>();
+  for (const r of results) {
+    const entry = r.data?.[0];
+    if (entry) entries.set(entry.word.toLowerCase(), entry);
+  }
+  return { entries, settled: results.every((r) => !r.isPending) };
 }
 
-type QuizState = "loading" | "ready" | "question" | "result" | "complete";
+/** Start once this many words are loaded, instead of waiting for every lookup */
+const ENOUGH_ENTRIES = 12;
+
+type QuizState = "loading" | "ready" | "question" | "result" | "complete" | "unavailable";
 
 export default function PracticePage() {
+  const openSearch = useSearchStore((s) => s.open);
   const navigate = useNavigate();
-  const { getSavedWords, addQuizAttempt } = useWordStore();
-  const savedWords = getSavedWords();
+  const words = useWordStore((s) => s.words);
+  const order = useWordStore((s) => s.order);
+  const addQuizAttempt = useWordStore((s) => s.addQuizAttempt);
+  const savedWords = useMemo(
+    () => order.map((w) => words[w]).filter((w): w is SavedWord => !!w),
+    [order, words],
+  );
 
-  const wordStrings = savedWords.map((sw) => sw.word);
-  const { entries, loading } = useMultiWordLookup(wordStrings);
+  const { entries, settled } = useQueries({
+    queries: order.map((w) => wordQueryOptions(w)),
+    combine: combineEntries,
+  });
 
   const [quizState, setQuizState] = useState<QuizState>("loading");
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
@@ -49,20 +57,25 @@ export default function PracticePage() {
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [score, setScore] = useState(0);
 
+  const buildQuiz = useCallback(() => {
+    const q = generateQuiz(savedWords, entries, 5);
+    setQuestions(q);
+    setCurrentIndex(0);
+    setSelectedAnswer(null);
+    setScore(0);
+    setQuizState(q.length > 0 ? "ready" : "unavailable");
+  }, [savedWords, entries]);
+
+  // Generate the quiz once enough entries are loaded (or every lookup has finished).
+  // Setting state during render (guarded by quizState) avoids an extra effect pass.
+  const canBuild = settled || entries.size >= ENOUGH_ENTRIES;
+  if (quizState === "loading" && canBuild && savedWords.length >= 4) {
+    buildQuiz();
+  }
+
   const currentQ = questions[currentIndex] ?? null;
   const isCorrect = selectedAnswer === currentQ?.correctAnswer;
   const totalQuestions = questions.length;
-
-  // Generate quiz once entries are loaded
-  useEffect(() => {
-    if (!loading && entries.size >= 4 && quizState === "loading") {
-      const q = generateQuiz(savedWords, entries, 5);
-      if (q.length > 0) {
-        setQuestions(q);
-        setQuizState("ready");
-      }
-    }
-  }, [loading, entries, savedWords, quizState]);
 
   const startQuiz = useCallback(() => {
     setCurrentIndex(0);
@@ -99,15 +112,6 @@ export default function PracticePage() {
     }
   }, [currentIndex, totalQuestions]);
 
-  const restartQuiz = useCallback(() => {
-    const q = generateQuiz(savedWords, entries, 5);
-    setQuestions(q);
-    setCurrentIndex(0);
-    setSelectedAnswer(null);
-    setScore(0);
-    setQuizState("ready");
-  }, [savedWords, entries]);
-
   // Not enough words
   if (savedWords.length < 4) {
     return (
@@ -120,7 +124,7 @@ export default function PracticePage() {
           title="Save at least 4 words"
           description="You need at least 4 saved words to start a practice quiz. Keep exploring and saving words you like."
           action={
-            <button className={styles.ctaBtn} onClick={() => navigate("/search")}>
+            <button className={styles.ctaBtn} onClick={() => openSearch()}>
               Find words to save
             </button>
           }
@@ -140,7 +144,7 @@ export default function PracticePage() {
 
       <AnimatePresence mode="wait">
         {/* Loading */}
-        {(quizState === "loading" || loading) && (
+        {quizState === "loading" && (
           <motion.div
             key="loading"
             className={styles.stateCard}
@@ -209,7 +213,7 @@ export default function PracticePage() {
 
             {/* Options */}
             <div className={styles.options}>
-              {currentQ.options.map((option) => {
+              {currentQ.options.map((option, i) => {
                 let optionClass = styles.optionBtn;
                 if (selectedAnswer) {
                   if (option === currentQ.correctAnswer) {
@@ -226,7 +230,7 @@ export default function PracticePage() {
 
                 return (
                   <button
-                    key={option}
+                    key={`${i}-${option}`}
                     className={optionClass}
                     onClick={() => handleAnswer(option)}
                     disabled={!!selectedAnswer}
@@ -269,6 +273,26 @@ export default function PracticePage() {
           </motion.div>
         )}
 
+        {/* Couldn't build a quiz (lookups failed or no usable definitions) */}
+        {quizState === "unavailable" && (
+          <motion.div
+            key="unavailable"
+            className={styles.stateCard}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <p className={styles.stateText}>
+              Couldn't build a quiz from your saved words right now. Some definitions may
+              not have loaded.
+            </p>
+            <button className={styles.startBtn} onClick={buildQuiz}>
+              <RotateCcw size={16} />
+              Try Again
+            </button>
+          </motion.div>
+        )}
+
         {/* Complete */}
         {quizState === "complete" && (
           <motion.div
@@ -294,7 +318,7 @@ export default function PracticePage() {
               Your mastery levels have been updated based on your answers.
             </p>
             <div className={styles.completeActions}>
-              <button className={styles.startBtn} onClick={restartQuiz}>
+              <button className={styles.startBtn} onClick={buildQuiz}>
                 <RotateCcw size={16} />
                 Try Again
               </button>

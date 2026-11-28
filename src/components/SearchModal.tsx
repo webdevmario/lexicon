@@ -11,40 +11,11 @@ interface SearchModalProps {
   initialWord?: string;
 }
 
-export default function SearchModal({ isOpen, onClose, initialWord = "" }: SearchModalProps) {
-  const [query, setQuery] = useState(initialWord);
-  const [activeWord, setActiveWord] = useState(initialWord);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const { data, isLoading, error } = useWordLookup(activeWord);
-
-  const handleSubmit = useCallback(
-    (e: React.FormEvent) => {
-      e.preventDefault();
-      const trimmed = query.trim();
-      if (trimmed) setActiveWord(trimmed);
-    },
-    [query],
-  );
-
-  const handleClear = useCallback(() => {
-    setQuery("");
-    setActiveWord("");
-    inputRef.current?.focus();
-  }, []);
-
-  // Focus input when opened, seed with initialWord, reset when closed
-  useEffect(() => {
-    if (isOpen) {
-      setQuery(initialWord);
-      setActiveWord(initialWord);
-      const t = setTimeout(() => inputRef.current?.focus(), 50);
-      return () => clearTimeout(t);
-    } else {
-      setQuery("");
-      setActiveWord("");
-    }
-  }, [isOpen, initialWord]);
-
+export default function SearchModal({
+  isOpen,
+  onClose,
+  initialWord = "",
+}: SearchModalProps) {
   // Close on Escape
   useEffect(() => {
     if (!isOpen) return;
@@ -84,76 +55,109 @@ export default function SearchModal({ isOpen, onClose, initialWord = "" }: Searc
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Search input area */}
-            <form className={styles.searchBar} onSubmit={handleSubmit}>
-              <Search
-                size={20}
-                strokeWidth={2}
-                className={styles.searchIcon}
-              />
-              <input
-                ref={inputRef}
-                type="text"
-                className={styles.input}
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Look up any word…"
-                spellCheck={false}
-                autoComplete="off"
-                autoCapitalize="off"
-              />
-              <button
-                type="button"
-                className={`${styles.clearBtn} ${query ? styles.clearBtnVisible : ""}`}
-                onClick={handleClear}
-                aria-label="Clear"
-                tabIndex={query ? 0 : -1}
-              >
-                <X size={16} strokeWidth={2} />
-              </button>
-            </form>
-
-            {/* Results */}
-            <div className={styles.results}>
-              {!activeWord && !isLoading && (
-                <div className={styles.hint}>
-                  <span className={styles.hintText}>
-                    Type a word and press Enter
-                  </span>
-                  <kbd className={styles.kbd}>&#9166;</kbd>
-                </div>
-              )}
-
-              {isLoading && (
-                <div className={styles.loadingWrap}>
-                  <div className={styles.spinner} />
-                </div>
-              )}
-
-              {error && (
-                <div className={styles.errorWrap}>
-                  <AlertCircle size={20} strokeWidth={2} />
-                  <span>No results found for "{activeWord}"</span>
-                </div>
-              )}
-
-              {data &&
-                data.map((entry, i) => (
-                  <WordCard key={`${entry.word}-${i}`} entry={entry} />
-                ))}
-            </div>
-
-            {/* Close button */}
-            <button
-              className={styles.closeBtn}
-              onClick={onClose}
-              aria-label="Close search"
-            >
-              <span className={styles.closeBtnLabel}>esc</span>
-            </button>
+            <SearchPanel key={initialWord} initialWord={initialWord} onClose={onClose} />
           </motion.div>
         </motion.div>
       )}
     </AnimatePresence>
+  );
+}
+
+/** Search input + results. Keyed by initialWord, so state resets each time it opens. */
+function SearchPanel({
+  initialWord,
+  onClose,
+}: {
+  initialWord: string;
+  onClose: () => void;
+}) {
+  const [query, setQuery] = useState(initialWord);
+  const [activeWord, setActiveWord] = useState(initialWord);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const { data, isLoading, error } = useWordLookup(activeWord);
+
+  const handleSubmit = useCallback(
+    (e: React.FormEvent) => {
+      e.preventDefault();
+      const trimmed = query.trim();
+      if (trimmed) setActiveWord(trimmed);
+    },
+    [query],
+  );
+
+  const handleClear = useCallback(() => {
+    setQuery("");
+    setActiveWord("");
+    inputRef.current?.focus();
+  }, []);
+
+  // Focus the input once the panel has animated in
+  useEffect(() => {
+    const t = setTimeout(() => inputRef.current?.focus(), 50);
+    return () => clearTimeout(t);
+  }, []);
+
+  return (
+    <>
+      {/* Search input area */}
+      <form className={styles.searchBar} onSubmit={handleSubmit}>
+        <Search size={20} strokeWidth={2} className={styles.searchIcon} />
+        <input
+          ref={inputRef}
+          type="text"
+          className={styles.input}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Look up any word…"
+          spellCheck={false}
+          autoComplete="off"
+          autoCapitalize="off"
+        />
+        <button
+          type="button"
+          className={`${styles.clearBtn} ${query ? styles.clearBtnVisible : ""}`}
+          onClick={handleClear}
+          aria-label="Clear"
+          tabIndex={query ? 0 : -1}
+        >
+          <X size={16} strokeWidth={2} />
+        </button>
+        <button
+          type="button"
+          className={styles.closeBtn}
+          onClick={onClose}
+          aria-label="Close search"
+        >
+          <span className={styles.closeBtnLabel}>esc</span>
+          <span className={styles.closeBtnLabelTouch}>Cancel</span>
+        </button>
+      </form>
+
+      {/* Results */}
+      <div className={styles.results}>
+        {!activeWord && !isLoading && (
+          <div className={styles.hint}>
+            <span className={styles.hintText}>Type a word and press Enter</span>
+            <kbd className={styles.kbd}>&#9166;</kbd>
+          </div>
+        )}
+
+        {isLoading && (
+          <div className={styles.loadingWrap}>
+            <div className={styles.spinner} />
+          </div>
+        )}
+
+        {error && (
+          <div className={styles.errorWrap}>
+            <AlertCircle size={20} strokeWidth={2} />
+            <span>{error.message}</span>
+          </div>
+        )}
+
+        {data &&
+          data.map((entry, i) => <WordCard key={`${entry.word}-${i}`} entry={entry} />)}
+      </div>
+    </>
   );
 }

@@ -336,8 +336,7 @@
   cursor: pointer;
   text-align: left;
   font-family: var(--font-body);
-  transition:
-    background var(--duration-fast) var(--ease-out);
+  transition: background var(--duration-fast) var(--ease-out);
 }
 
 .wordRow:last-child {
@@ -424,4 +423,65 @@
 
 .ctaBtn:hover {
   opacity: 0.85;
+}
+
+/* ── Rename (list detail) ────────────────── */
+
+.renameBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: var(--space-sm);
+  padding: 4px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  vertical-align: middle;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.renameBtn:hover {
+  color: var(--text-secondary);
+}
+
+@media (max-width: 720px) {
+  .header {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .headerLeft {
+    flex-wrap: wrap;
+    row-gap: var(--space-xs);
+  }
+
+  .title,
+  .renameInput {
+    font-size: 1.6rem;
+  }
+
+  .renameInput {
+    width: 100%;
+  }
+
+  .allWordsHeader {
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+  }
+
+  .filterBar {
+    max-width: none;
+    flex: 1 1 100%;
+  }
+
+  .wordRow {
+    grid-template-columns: minmax(90px, 35%) 1fr 16px;
+    gap: var(--space-sm);
+  }
+
+  .wordRowChevron {
+    opacity: 0.6;
+  }
 }

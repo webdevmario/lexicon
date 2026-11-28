@@ -173,9 +173,7 @@
 /* ── Close button ───────────────────────── */
 
 .closeBtn {
-  position: absolute;
-  top: var(--space-md);
-  right: var(--space-md);
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -203,4 +201,44 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
+}
+
+.closeBtnLabelTouch {
+  display: none;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .overlay {
+    padding: calc(var(--space-sm) + env(safe-area-inset-top)) var(--space-sm)
+      var(--space-sm);
+  }
+
+  .panel {
+    max-height: calc(100dvh - var(--space-md) - env(safe-area-inset-top));
+    border-radius: var(--radius-lg);
+  }
+
+  .searchBar {
+    padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-md);
+  }
+
+  .results {
+    padding: var(--space-sm) var(--space-md) var(--space-lg);
+  }
+
+  .closeBtn {
+    border: none;
+    background: transparent;
+    color: var(--accent);
+  }
+
+  .closeBtnLabel {
+    display: none;
+  }
+
+  .closeBtnLabelTouch {
+    display: inline;
+  }
 }

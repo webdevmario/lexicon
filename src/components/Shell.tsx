@@ -1,7 +1,8 @@
-import { useState, useCallback, useEffect } from "react";
+import { useEffect } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Search, Sparkles, Heart, GraduationCap, BookOpen } from "lucide-react";
 import SearchModal from "@/components/SearchModal";
+import { useSearchStore } from "@/stores/searchStore";
 import styles from "./Shell.module.css";
 
 const NAV_ITEMS = [
@@ -13,43 +14,28 @@ const NAV_ITEMS = [
 export default function Shell() {
   const location = useLocation();
   const navigate = useNavigate();
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [initialWord, setInitialWord] = useState("");
+  const { isOpen, word, open, close } = useSearchStore();
 
-  // Open search modal if navigated to /search directly (e.g. from WordChip)
+  // Deep link /search?q=word: open the modal over Discover, then drop the search route
   useEffect(() => {
     if (location.pathname === "/search") {
       const params = new URLSearchParams(location.search);
-      setInitialWord(params.get("q") ?? "");
-      setSearchOpen(true);
+      open(params.get("q") ?? "");
+      navigate("/", { replace: true });
     }
-  }, [location.pathname, location.search]);
+  }, [location.pathname, location.search, open, navigate]);
 
   // Keyboard shortcut: Cmd+K or Ctrl+K
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
         e.preventDefault();
-        setSearchOpen(true);
+        open();
       }
     };
     document.addEventListener("keydown", handleKey);
     return () => document.removeEventListener("keydown", handleKey);
-  }, []);
-
-  const openSearch = useCallback(() => {
-    setInitialWord("");
-    setSearchOpen(true);
-  }, []);
-
-  const closeSearch = useCallback(() => {
-    setSearchOpen(false);
-    setInitialWord("");
-    // If on /search, navigate home so we don't sit on a search route
-    if (location.pathname === "/search") {
-      navigate("/", { replace: true });
-    }
-  }, [location.pathname, navigate]);
+  }, [open]);
 
   return (
     <div className={styles.layout}>
@@ -60,7 +46,11 @@ export default function Shell() {
         </div>
 
         {/* Search trigger */}
-        <button className={styles.searchTrigger} onClick={openSearch}>
+        <button
+          className={styles.searchTrigger}
+          onClick={() => open()}
+          aria-label="Look up a word"
+        >
           <Search size={15} strokeWidth={2} />
           <span className={styles.searchTriggerText}>Look up a word…</span>
           <kbd className={styles.searchTriggerKbd}>&#8984;K</kbd>
@@ -88,7 +78,7 @@ export default function Shell() {
         <Outlet />
       </main>
 
-      <SearchModal isOpen={searchOpen} onClose={closeSearch} initialWord={initialWord} />
+      <SearchModal isOpen={isOpen} onClose={close} initialWord={word} />
     </div>
   );
 }

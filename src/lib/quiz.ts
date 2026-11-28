@@ -15,6 +15,10 @@ function shuffle<T>(arr: T[]): T[] {
   return copy;
 }
 
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 /**
  * Generates a definition-match question:
  * "Which word means [definition]?" with 4 choices.
@@ -27,11 +31,13 @@ function makeDefinitionMatch(
   if (!firstDef) return null;
 
   const options = shuffle([target.word, ...distractorWords.slice(0, 3)]);
+  // Definitions sometimes contain the word itself ("the state of being X")
+  const masked = firstDef.replace(new RegExp(escapeRegExp(target.word), "gi"), "____");
 
   return {
     type: "definition-match",
     word: target.word,
-    prompt: `Which word means: "${firstDef}"?`,
+    prompt: `Which word means: "${masked}"?`,
     correctAnswer: target.word,
     options,
   };
@@ -69,16 +75,32 @@ function makeReverseLookup(
 /**
  * Generates a synonym-pick question if synonyms are available.
  */
+function synonymsOf(entry: WordEntry): string[] {
+  return entry.meanings.flatMap((m) => [
+    ...(m.synonyms ?? []),
+    ...m.definitions.flatMap((d) => d.synonyms ?? []),
+  ]);
+}
+
 function makeSynonymPick(
   target: WordEntry,
   distractorWords: string[],
+  entries: Map<string, WordEntry>,
 ): QuizQuestion | null {
-  const allSynonyms = target.meanings.flatMap((m) => m.synonyms ?? []);
+  // The API sometimes lists derived forms ("nonevanescent" for "evanescent"); skip those
+  const allSynonyms = [...new Set(synonymsOf(target))].filter(
+    (s) => !s.includes(target.word) && !s.includes(" "),
+  );
   if (allSynonyms.length === 0) return null;
 
   const correctSynonym = pick(allSynonyms);
+  // Distractors are other saved words, minus any that are synonyms in either direction
   const wrongWords = distractorWords
-    .filter((w) => !allSynonyms.includes(w) && w !== target.word)
+    .filter((w) => {
+      if (allSynonyms.includes(w)) return false;
+      const other = entries.get(w);
+      return !other || !synonymsOf(other).includes(target.word);
+    })
     .slice(0, 3);
 
   if (wrongWords.length < 3) return null;
@@ -158,7 +180,7 @@ export function generateQuiz(
         question = makeReverseLookup(entry, shuffle(distractorEntries));
         break;
       case "synonym-pick":
-        question = makeSynonymPick(entry, shuffle(distractorWords));
+        question = makeSynonymPick(entry, shuffle(distractorWords), entries);
         break;
     }
 
