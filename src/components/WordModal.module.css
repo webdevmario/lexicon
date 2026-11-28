@@ -66,3 +66,23 @@
   background: transparent;
   padding: var(--space-md) var(--space-sm);
 }
+
+@media (max-width: 720px) {
+  .overlay {
+    align-items: flex-end;
+    padding: var(--space-sm);
+  }
+
+  .modal {
+    max-height: calc(100dvh - var(--space-xl) - env(safe-area-inset-top));
+    border-radius: var(--radius-lg);
+  }
+
+  .modalHeader {
+    padding: var(--space-sm) var(--space-sm) 0;
+  }
+
+  .content {
+    padding: 0 var(--space-sm) calc(var(--space-md) + env(safe-area-inset-bottom));
+  }
+}

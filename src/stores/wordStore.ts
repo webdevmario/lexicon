@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { MasteryLevel, QuizAttempt, SavedWord } from "@/types";
+import { useListStore } from "@/stores/listStore";
 
 interface WordStore {
   /** All saved words keyed by word string for fast lookup */
@@ -33,10 +34,10 @@ interface WordStore {
   /** Total count */
   count: () => number;
 
-  /** Export all data as a portable JSON string */
+  /** Export saved words and lists as a portable JSON string */
   exportData: () => string;
 
-  /** Import data from a JSON string (merges with existing, doesn't overwrite) */
+  /** Import words (and lists, if present) from a JSON string; merges, doesn't overwrite */
   importData: (json: string) => { added: number; skipped: number };
 }
 
@@ -67,7 +68,8 @@ export const useWordStore = create<WordStore>()(
       removeWord: (word: string) => {
         const lower = word.toLowerCase();
         set((state) => {
-          const { [lower]: _, ...rest } = state.words;
+          const rest = { ...state.words };
+          delete rest[lower];
           return {
             words: rest,
             order: state.order.filter((w) => w !== lower),
@@ -141,11 +143,12 @@ export const useWordStore = create<WordStore>()(
       exportData: () => {
         const state = get();
         const exportPayload = {
-          version: 1,
+          version: 2,
           exportedAt: new Date().toISOString(),
           words: state.order
             .map((w) => state.words[w])
             .filter((w): w is SavedWord => !!w),
+          lists: useListStore.getState().lists,
         };
         return JSON.stringify(exportPayload, null, 2);
       },
@@ -170,8 +173,9 @@ export const useWordStore = create<WordStore>()(
         const newOrder = [...get().order];
 
         for (const entry of incoming) {
-          const word = entry?.word?.toLowerCase();
-          if (!word || typeof word !== "string") {
+          const word =
+            typeof entry?.word === "string" ? entry.word.trim().toLowerCase() : "";
+          if (!word) {
             skipped++;
             continue;
           }
@@ -194,6 +198,9 @@ export const useWordStore = create<WordStore>()(
         }
 
         set({ words: newWords, order: newOrder });
+        if (!Array.isArray(parsed) && Array.isArray(parsed?.lists)) {
+          useListStore.getState().mergeLists(parsed.lists);
+        }
         return { added, skipped };
       },
     }),

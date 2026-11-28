@@ -42,6 +42,8 @@ interface ListStore {
   addWordToList: (listId: string, word: string) => void;
   removeWordFromList: (listId: string, word: string) => void;
   getListsForWord: (word: string) => WordList[];
+  /** Merge lists from an import: same id or name gets the union of words. Returns lists added. */
+  mergeLists: (incoming: WordList[]) => number;
 }
 
 export const useListStore = create<ListStore>()(
@@ -52,10 +54,7 @@ export const useListStore = create<ListStore>()(
       createList: (name: string) => {
         const id = `list-${Date.now()}`;
         set((state) => ({
-          lists: [
-            ...state.lists,
-            { id, name, words: [], createdAt: Date.now() },
-          ],
+          lists: [...state.lists, { id, name, words: [], createdAt: Date.now() }],
         }));
       },
 
@@ -86,9 +85,7 @@ export const useListStore = create<ListStore>()(
         const lower = word.toLowerCase();
         set((state) => ({
           lists: state.lists.map((l) =>
-            l.id === listId
-              ? { ...l, words: l.words.filter((w) => w !== lower) }
-              : l,
+            l.id === listId ? { ...l, words: l.words.filter((w) => w !== lower) } : l,
           ),
         }));
       },
@@ -96,6 +93,35 @@ export const useListStore = create<ListStore>()(
       getListsForWord: (word: string) => {
         const lower = word.toLowerCase();
         return get().lists.filter((l) => l.words.includes(lower));
+      },
+
+      mergeLists: (incoming: WordList[]) => {
+        let added = 0;
+        const lists = [...get().lists];
+        for (const list of incoming) {
+          if (!list || typeof list.name !== "string" || !Array.isArray(list.words))
+            continue;
+          const words = list.words
+            .filter((w): w is string => typeof w === "string")
+            .map((w) => w.toLowerCase());
+          const i = lists.findIndex((l) => l.id === list.id || l.name === list.name);
+          if (i >= 0) {
+            lists[i] = {
+              ...lists[i],
+              words: [...new Set([...lists[i].words, ...words])],
+            };
+          } else {
+            lists.push({
+              id: list.id ?? `list-${Date.now()}-${added}`,
+              name: list.name,
+              words,
+              createdAt: list.createdAt ?? Date.now(),
+            });
+            added++;
+          }
+        }
+        set({ lists });
+        return added;
       },
     }),
     {

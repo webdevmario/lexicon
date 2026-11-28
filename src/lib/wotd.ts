@@ -4,7 +4,7 @@
  */
 const CURATED_WORDS = [
   "ephemeral",
-  "sonder",
+  "lucent",
   "petrichor",
   "mellifluous",
   "serendipity",
@@ -24,7 +24,7 @@ const CURATED_WORDS = [
   "pulchritude",
   "susurrus",
   "halcyon",
-  "limerence",
+  "sylvan",
   "redolent",
   "sagacious",
   "paradigm",
@@ -90,7 +90,7 @@ const CURATED_WORDS = [
   "catalyst",
   "eloquent",
   "pristine",
-  "ambrosial",
+  "quixotic",
   "cerulean",
   "demure",
   "elysian",
@@ -99,36 +99,45 @@ const CURATED_WORDS = [
   "scintilla",
 ] as const;
 
-/**
- * Returns a deterministic "word of the day" based on the current date.
- * Same word for everyone on the same calendar day.
- */
-export function getWordOfTheDay(): string {
-  const now = new Date();
-  const daysSinceEpoch = Math.floor(now.getTime() / 86_400_000);
-  const index = daysSinceEpoch % CURATED_WORDS.length;
-  return CURATED_WORDS[index];
+/** Days since epoch for the local calendar date, so the word changes at local midnight. */
+function localDayNumber(date = new Date()): number {
+  return Math.floor(
+    Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000,
+  );
+}
+
+/** Small seeded PRNG (mulberry32) so discovery words are stable for the day. */
+function seededRandom(seed: number) {
+  let t = seed >>> 0;
+  return () => {
+    t = (t + 0x6d2b79f5) >>> 0;
+    let r = Math.imul(t ^ (t >>> 15), 1 | t);
+    r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
 /**
- * Returns a small batch of discovery words (excludes today's WOTD).
- * Useful for "explore more" sections.
+ * Returns a deterministic "word of the day" based on the local date.
+ * Same word for everyone on the same calendar day.
+ */
+export function getWordOfTheDay(): string {
+  return CURATED_WORDS[localDayNumber() % CURATED_WORDS.length];
+}
+
+/**
+ * Returns a small batch of discovery words (excludes today's WOTD),
+ * stable for the day.
  */
 export function getDiscoveryWords(count = 4): string[] {
   const today = getWordOfTheDay();
-  const now = new Date();
-  const seed = Math.floor(now.getTime() / 86_400_000);
+  const random = seededRandom(localDayNumber());
+  const pool: string[] = CURATED_WORDS.filter((w) => w !== today);
 
-  const pool = CURATED_WORDS.filter((w) => w !== today);
-  const result: string[] = [];
-
-  for (let i = 0; i < count; i++) {
-    const idx = (seed * (i + 7) + i * 31) % pool.length;
-    const word = pool[idx];
-    if (!result.includes(word)) {
-      result.push(word);
-    }
+  // Partial Fisher-Yates: the first `count` slots end up a random sample
+  for (let i = 0; i < Math.min(count, pool.length); i++) {
+    const j = i + Math.floor(random() * (pool.length - i));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
   }
-
-  return result;
+  return pool.slice(0, count);
 }

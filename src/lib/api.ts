@@ -1,6 +1,64 @@
 import type { WordEntry } from "@/types";
 
 const API_BASE = "https://api.dictionaryapi.dev/api/v2/entries/en";
+const CACHE_PREFIX = "lexicon-def:";
+
+/** The API has no entry for this word. Not worth retrying. */
+export class WordNotFoundError extends Error {}
+
+/*
+ * dictionaryapi.dev starts answering 429 after ~20 quick requests, and the
+ * Saved and Practice pages look up every saved word. So: definitions are
+ * cached in localStorage (they never change), at most 3 requests run at
+ * once, and a 429 is retried with backoff.
+ */
+
+function readCache(word: string): WordEntry[] | null {
+  try {
+    const raw = localStorage.getItem(CACHE_PREFIX + word);
+    return raw ? (JSON.parse(raw) as WordEntry[]) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCache(word: string, entries: WordEntry[]) {
+  try {
+    localStorage.setItem(CACHE_PREFIX + word, JSON.stringify(entries));
+  } catch {
+    // Storage full or blocked: the in-memory query cache still works.
+  }
+}
+
+const MAX_IN_FLIGHT = 3;
+let inFlight = 0;
+const waiting: (() => void)[] = [];
+
+async function withSlot<T>(fn: () => Promise<T>): Promise<T> {
+  if (inFlight >= MAX_IN_FLIGHT) {
+    await new Promise<void>((resolve) => waiting.push(resolve));
+  }
+  inFlight++;
+  try {
+    return await fn();
+  } finally {
+    inFlight--;
+    waiting.shift()?.();
+  }
+}
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function request(word: string): Promise<Response> {
+  for (let attempt = 0; ; attempt++) {
+    const response = await withSlot(() =>
+      fetch(`${API_BASE}/${encodeURIComponent(word)}`),
+    );
+    if (response.status !== 429 || attempt >= 4) return response;
+    const retryAfter = Number(response.headers.get("Retry-After"));
+    await sleep(retryAfter > 0 ? retryAfter * 1000 : 1500 * 2 ** attempt);
+  }
+}
 
 /**
  * Fetches word data from the Free Dictionary API.
@@ -10,17 +68,26 @@ export async function fetchWord(word: string): Promise<WordEntry[]> {
   const trimmed = word.trim().toLowerCase();
   if (!trimmed) throw new Error("Please enter a word to look up.");
 
-  const response = await fetch(`${API_BASE}/${encodeURIComponent(trimmed)}`);
+  const cached = readCache(trimmed);
+  if (cached) return cached;
+
+  const response = await request(trimmed);
 
   if (response.status === 404) {
-    throw new Error(`No definitions found for "${trimmed}".`);
+    throw new WordNotFoundError(`No definitions found for "${trimmed}".`);
+  }
+
+  if (response.status === 429) {
+    throw new Error("The dictionary is busy. Try again in a minute.");
   }
 
   if (!response.ok) {
     throw new Error("Something went wrong. Please try again.");
   }
 
-  return response.json();
+  const entries = (await response.json()) as WordEntry[];
+  writeCache(trimmed, entries);
+  return entries;
 }
 
 /**
