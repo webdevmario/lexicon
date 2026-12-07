@@ -34,15 +34,16 @@ npm run build        # Type-check + production build (tsc -b && vite build)
 npm run typecheck    # Type-check only (tsc --noEmit)
 npm run lint         # ESLint with auto-fix
 npm run format       # Prettier
-npm run deploy       # Build, copy to ~/Sites/lexicon (served on the tailnet, see Hosting)
+npm run deploy       # Build, then devkit's deploy-static copies it to ~/Sites/lexicon (see Hosting)
 ```
 
 ## Hosting
 
 - Live on the tailnet: https://shady-mac-mini.taila545c3.ts.net:8452 (Springboard tile under Learning)
-- LaunchAgent `com.webdevmario.lexicon` (copy in `scripts/`) runs `~/Sites/lexicon-serve.py 5590 ~/Sites/lexicon` on 127.0.0.1:5590; `tailscale serve --bg --https=8452 http://127.0.0.1:5590` adds HTTPS
-- `scripts/serve.py` is a stdlib static server with an SPA fallback (extensionless unknown paths get `index.html`), so BrowserRouter deep links like `/saved` work. Plain `python3 -m http.server` would 404 them
-- Deploy: `npm run deploy` from main, then hard-reload and check the bundle hash in `~/Sites/lexicon/assets/`
+- Deploys and the LaunchAgent use devkit (`~/Documents/development/projects/devkit`, private; tools on PATH in `~/.local/bin`). Moved onto it 2026-12-07
+- LaunchAgent `com.webdevmario.lexicon` (template in `scripts/launchd/`; install or reinstall with `install-agent com.webdevmario.lexicon`) runs devkit's `serve-spa 5590 ~/Sites/lexicon` on 127.0.0.1:5590; `tailscale serve --bg --https=8452 http://127.0.0.1:5590` adds HTTPS. Logs: `~/Library/Logs/lexicon/serve.log`
+- `serve-spa` gives extensionless unknown paths `index.html`, so BrowserRouter deep links like `/saved` work. Plain `python3 -m http.server` would 404 them. (It replaced this repo's `scripts/serve.py`, same behavior.)
+- Deploy: `npm run deploy` from main; it prints the bundle name. Hard-reload and compare it with `curl -s http://127.0.0.1:5590/`
 - Data is per-origin localStorage: the tailnet site and localhost:3000 have separate word collections. Use Saved → Export/Import to move them (exports include lists)
 
 ## Architecture notes
