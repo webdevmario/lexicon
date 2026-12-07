@@ -10,7 +10,7 @@
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\"",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "deploy": "npm run build && mkdir -p ~/Sites/lexicon && rsync -a --delete dist/ ~/Sites/lexicon/ && cp scripts/serve.py ~/Sites/lexicon-serve.py"
+    "deploy": "npm run build && deploy-static lexicon"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.94.5",
