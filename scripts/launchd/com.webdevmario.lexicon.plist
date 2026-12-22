@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Serves the lexicon build (~/Sites/lexicon, put there by `npm run deploy`) on 127.0.0.1:5590 with
-     devkit's serve-spa; `tailscale serve` adds HTTPS on the tailnet (:8452). serve-spa's index.html fallback keeps BrowserRouter deep links like /saved working on reload.
+<!-- Serves Lexicon (the site and the sync API) on 127.0.0.1:5590 from the copy that `npm run deploy` puts in
+     ~/Sites/lexicon; `tailscale serve` adds HTTPS on the tailnet (:8452).
      Install or reinstall: `install-agent com.webdevmario.lexicon` (devkit fills in the paths). -->
 <plist version="1.0">
 <dict>
@@ -9,10 +9,9 @@
   <string>com.webdevmario.lexicon</string>
   <key>ProgramArguments</key>
   <array>
-    <string>/usr/bin/python3</string>
-    <string>__BIN__/serve-spa</string>
-    <string>5590</string>
-    <string>__SITES__/lexicon</string>
+    <string>/bin/bash</string>
+    <string>-c</string>
+    <string>source "$HOME/.nvm/nvm.sh" &amp;&amp; exec node "__SITES__/lexicon/server.mts"</string>
   </array>
   <key>RunAtLoad</key>
   <true/>

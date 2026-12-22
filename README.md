@@ -1,6 +1,6 @@
 # Lexicon
 
-A crisp, modern desktop word companion for discovering, saving, and mastering vocabulary. Built as a local-first app — your words stay on your machine.
+A crisp, modern desktop word companion for discovering, saving, and mastering vocabulary. Local-first, with every device synced to one small self-hosted SQLite database.
 
 ## Features
 
@@ -15,6 +15,7 @@ A crisp, modern desktop word companion for discovering, saving, and mastering vo
 - **React 19** + TypeScript
 - **Vite** for blazing fast dev/build
 - **Zustand** for state management with localStorage persistence
+- **Node + SQLite** sync server (`server/`)
 - **TanStack Query** for API caching
 - **Framer Motion** for fluid animations
 - **CSS Modules** for scoped, maintainable styles
