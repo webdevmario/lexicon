@@ -6,6 +6,12 @@
       "runtimeExecutable": "npx",
       "runtimeArgs": ["vite", "--port", "3011", "--strictPort", "--open", "false"],
       "port": 3011
+    },
+    {
+      "name": "lexicon-server",
+      "runtimeExecutable": "env",
+      "runtimeArgs": ["PORT=5611", "WWW=dist", "DATA_DIR=.data", "node", "server/server.mts"],
+      "port": 5611
     }
   ]
 }
