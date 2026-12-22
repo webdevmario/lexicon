@@ -51,6 +51,7 @@ npm run deploy       # Build, then copy the site to ~/Sites/lexicon/www and the 
 - `server.mts` gives extensionless unknown paths `index.html`, so BrowserRouter deep links like `/saved` work
 - Deploy: `npm run deploy` from main; it prints the bundle name. If `server/` changed, restart: `launchctl kickstart -k gui/$(id -u)/com.webdevmario.lexicon`. Hard-reload and compare the bundle with `curl -s http://127.0.0.1:5590/`
 - Database: `~/Library/Application Support/lexicon/lexicon.db`. There are no accounts: everyone who can open the site on the tailnet shares one collection
+- Backups: nightly by `com.app-backups` to `~/Backups/lexicon/`, then into the offsite image
 
 ## Architecture notes
 
@@ -83,11 +84,7 @@ npm run deploy       # Build, then copy the site to ~/Sites/lexicon/www and the 
 
 ## Open work
 
-Updated 2026-12-21 (central database and sync).
-
-**First deploy of sync (once, after its PR merges):** from main, `npm run deploy`, then `install-agent com.webdevmario.lexicon` (the agent changed from serve-spa to `server.mts`). Check the live site, then delete the old build left at the top of `~/Sites/lexicon` (`index.html`, `assets/`, `favicon.svg`, `icons.svg`). Open the site once on each device to merge its words. Remove this paragraph after.
-
-**Not yet done:** nightly backup of `lexicon.db` (add it to app-backups, see its README in `~/Library/Application Support/app-backups/`).
+Updated 2026-12-21 (central database and sync, live since that day).
 
 Proposed improvements, waiting on Mario to pick (none built yet):
 
