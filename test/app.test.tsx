@@ -54,7 +54,7 @@ it("looks a word up, saves it and puts it in a list", async () => {
   await user.keyboard("{Escape}");
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect(screen.getByRole("button", { name: /Favorites\s*1 word/ })).toBeTruthy();
-  expect(await button(/ember What ember means/)).toBeTruthy();
+  expect(await button(/ember\s*What ember means/)).toBeTruthy();
 });
 
 it("says why a look-up didn't work", async () => {
