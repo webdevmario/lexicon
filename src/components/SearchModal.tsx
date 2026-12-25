@@ -11,11 +11,7 @@ interface SearchModalProps {
   initialWord?: string;
 }
 
-export default function SearchModal({
-  isOpen,
-  onClose,
-  initialWord = "",
-}: SearchModalProps) {
+export default function SearchModal({ isOpen, onClose, initialWord = "" }: SearchModalProps) {
   // Close on Escape
   useEffect(() => {
     if (!isOpen) return;
@@ -49,6 +45,9 @@ export default function SearchModal({
         >
           <motion.div
             className={styles.panel}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Look up a word"
             initial={{ opacity: 0, y: -20, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.98 }}
@@ -64,13 +63,7 @@ export default function SearchModal({
 }
 
 /** Search input + results. Keyed by initialWord, so state resets each time it opens. */
-function SearchPanel({
-  initialWord,
-  onClose,
-}: {
-  initialWord: string;
-  onClose: () => void;
-}) {
+function SearchPanel({ initialWord, onClose }: { initialWord: string; onClose: () => void }) {
   const [query, setQuery] = useState(initialWord);
   const [activeWord, setActiveWord] = useState(initialWord);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -109,6 +102,7 @@ function SearchPanel({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Look up any word…"
+          aria-label="Word"
           spellCheck={false}
           autoComplete="off"
           autoCapitalize="off"
@@ -122,12 +116,7 @@ function SearchPanel({
         >
           <X size={16} strokeWidth={2} />
         </button>
-        <button
-          type="button"
-          className={styles.closeBtn}
-          onClick={onClose}
-          aria-label="Close search"
-        >
+        <button type="button" className={styles.closeBtn} onClick={onClose} aria-label="Close search">
           <span className={styles.closeBtnLabel}>esc</span>
           <span className={styles.closeBtnLabelTouch}>Cancel</span>
         </button>
@@ -149,14 +138,13 @@ function SearchPanel({
         )}
 
         {error && (
-          <div className={styles.errorWrap}>
+          <div className={styles.errorWrap} role="alert">
             <AlertCircle size={20} strokeWidth={2} />
             <span>{error.message}</span>
           </div>
         )}
 
-        {data &&
-          data.map((entry, i) => <WordCard key={`${entry.word}-${i}`} entry={entry} />)}
+        {data && data.map((entry, i) => <WordCard key={`${entry.word}-${i}`} entry={entry} />)}
       </div>
     </>
   );

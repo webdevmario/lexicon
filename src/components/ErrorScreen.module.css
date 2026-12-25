@@ -1,0 +1,15 @@
+.screen {
+  margin: auto;
+}
+
+.button {
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 8px var(--space-lg);
+  border-radius: var(--radius-md);
+  border: none;
+  background: var(--accent);
+  color: var(--bg-primary);
+  cursor: pointer;
+}

@@ -21,9 +21,11 @@ export interface Collection {
 
 const MASTERY: MasteryLevel[] = ["new", "learning", "familiar", "mastered"];
 
-const keyOf = (...parts: (string | number)[]) =>
-  parts.map((p) => encodeURIComponent(p)).join("/");
-const partsOf = (key: string) => key.split("/").map(decodeURIComponent);
+const keyOf = (...parts: (string | number)[]) => parts.map((p) => encodeURIComponent(p)).join("/");
+const partsOf = (key: string) => {
+  const [kind = "", name = "", rest = ""] = key.split("/").map(decodeURIComponent);
+  return [kind, name, rest] as const;
+};
 
 export function toDocs({ words, lists }: Pick<Collection, "words" | "lists">): Docs {
   const docs: Docs = new Map();
@@ -31,10 +33,7 @@ export function toDocs({ words, lists }: Pick<Collection, "words" | "lists">): D
     const { id, savedAt, note, mastery } = w;
     docs.set(keyOf("word", w.word), JSON.stringify({ id, savedAt, note, mastery }));
     for (const { timestamp, correct, questionType } of w.quizHistory) {
-      docs.set(
-        keyOf("quiz", w.word, timestamp),
-        JSON.stringify({ correct, questionType }),
-      );
+      docs.set(keyOf("quiz", w.word, timestamp), JSON.stringify({ correct, questionType }));
     }
   }
   for (const l of lists) {
@@ -117,8 +116,7 @@ export function mergeFirst(local: Docs, remote: Docs): Docs {
     const saved = remote.get(key);
     if (!saved) continue;
     const b = JSON.parse(saved) as SavedWord;
-    const mastery =
-      MASTERY[Math.max(MASTERY.indexOf(a.mastery), MASTERY.indexOf(b.mastery), 0)];
+    const mastery = MASTERY[Math.max(MASTERY.indexOf(a.mastery), MASTERY.indexOf(b.mastery), 0)];
     merged.set(
       key,
       JSON.stringify({

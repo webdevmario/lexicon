@@ -1,24 +1,14 @@
-import { useState, useMemo, useRef, useCallback } from "react";
-import {
-  Heart,
-  Search,
-  X,
-  Download,
-  Upload,
-  Plus,
-  Trash2,
-  ChevronRight,
-  ChevronLeft,
-  Pencil,
-} from "lucide-react";
+import { useState, useMemo, useCallback, useEffect } from "react";
+import { Heart, Search, X, Download, Trash2, ChevronRight, ChevronLeft, Pencil } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useWordStore } from "@/stores/wordStore";
 import { useWordLookup } from "@/hooks/useWordLookup";
 import { useListStore, type WordList } from "@/stores/listStore";
 import { useSearchStore } from "@/stores/searchStore";
-import WordCard from "@/components/WordCard";
-import WordModal from "@/components/WordModal";
 import EmptyState from "@/components/EmptyState";
+import ImportButton from "@/components/ImportButton";
+import ListsSection from "@/components/ListsSection";
+import SavedWordModal from "@/components/SavedWordModal";
 import styles from "./SavedPage.module.css";
 
 /** A single row in the word list */
@@ -44,34 +34,17 @@ function WordRow({ word, onOpen }: { word: string; onOpen: () => void }) {
   );
 }
 
-/** A single list card on the saved page */
-function ListCard({ list, onOpen }: { list: WordList; onOpen: () => void }) {
-  return (
-    <motion.button
-      className={styles.listCard}
-      onClick={onOpen}
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-    >
-      <div className={styles.listCardInfo}>
-        <span className={styles.listCardName}>{list.name}</span>
-        <span className={styles.listCardCount}>
-          {list.words.length} word{list.words.length !== 1 ? "s" : ""}
-        </span>
-      </div>
-      <ChevronRight size={16} className={styles.listCardArrow} />
-    </motion.button>
-  );
-}
-
 /** Detail view when a list is opened */
 function ListDetail({ list, onBack }: { list: WordList; onBack: () => void }) {
   const { deleteList, renameList } = useListStore();
   const [modalWord, setModalWord] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState(list.name);
-  const modalEntry = useWordLookup(modalWord ?? undefined);
+
+  const startEditing = () => {
+    setEditName(list.name); // It may have been renamed on another device since
+    setIsEditing(true);
+  };
 
   const handleRename = () => {
     const trimmed = editName.trim();
@@ -82,8 +55,7 @@ function ListDetail({ list, onBack }: { list: WordList; onBack: () => void }) {
   };
 
   const handleDelete = () => {
-    if (!window.confirm(`Delete the list "${list.name}"? Saved words stay saved.`))
-      return;
+    if (!window.confirm(`Delete the list "${list.name}"? Saved words stay saved.`)) return;
     onBack();
     deleteList(list.id);
   };
@@ -99,6 +71,7 @@ function ListDetail({ list, onBack }: { list: WordList; onBack: () => void }) {
           {isEditing ? (
             <input
               className={styles.renameInput}
+              aria-label="List name"
               value={editName}
               onChange={(e) => setEditName(e.target.value)}
               onBlur={handleRename}
@@ -112,13 +85,10 @@ function ListDetail({ list, onBack }: { list: WordList; onBack: () => void }) {
               autoFocus
             />
           ) : (
-            <h2 className={styles.title} onDoubleClick={() => setIsEditing(true)}>
+            // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- a shortcut for the pencil button
+            <h2 className={styles.title} onDoubleClick={startEditing}>
               {list.name}
-              <button
-                className={styles.renameBtn}
-                onClick={() => setIsEditing(true)}
-                aria-label="Rename list"
-              >
+              <button className={styles.renameBtn} onClick={startEditing} aria-label="Rename list">
                 <Pencil size={14} strokeWidth={2} />
               </button>
             </h2>
@@ -151,14 +121,7 @@ function ListDetail({ list, onBack }: { list: WordList; onBack: () => void }) {
         </div>
       )}
 
-      <WordModal isOpen={!!modalWord} onClose={() => setModalWord(null)}>
-        {modalEntry.isLoading && (
-          <div className={styles.modalLoading}>
-            <div className={styles.spinner} />
-          </div>
-        )}
-        {modalEntry.data && modalEntry.data[0] && <WordCard entry={modalEntry.data[0]} />}
-      </WordModal>
+      <SavedWordModal word={modalWord} onClose={() => setModalWord(null)} />
     </div>
   );
 }
@@ -166,17 +129,12 @@ function ListDetail({ list, onBack }: { list: WordList; onBack: () => void }) {
 export default function SavedPage() {
   const openSearch = useSearchStore((s) => s.open);
   const { getSavedWords, exportData, importData } = useWordStore();
-  const { lists, createList } = useListStore();
+  const lists = useListStore((s) => s.lists);
   const savedWords = getSavedWords();
   const [search, setSearch] = useState("");
   const [modalWord, setModalWord] = useState<string | null>(null);
   const [importMsg, setImportMsg] = useState<string | null>(null);
   const [activeListId, setActiveListId] = useState<string | null>(null);
-  const [newListName, setNewListName] = useState("");
-  const [showNewList, setShowNewList] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const modalEntry = useWordLookup(modalWord ?? undefined);
 
   const activeList = activeListId ? lists.find((l) => l.id === activeListId) : null;
 
@@ -198,39 +156,29 @@ export default function SavedPage() {
     URL.revokeObjectURL(url);
   }, [exportData]);
 
-  const handleImport = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        try {
-          const json = ev.target?.result as string;
-          const { added, skipped } = importData(json);
-          setImportMsg(
-            `Imported ${added} word${added !== 1 ? "s" : ""}` +
-              (skipped > 0 ? ` · ${skipped} already saved` : ""),
-          );
-          setTimeout(() => setImportMsg(null), 4000);
-        } catch {
-          setImportMsg("Import failed — check the file format.");
-          setTimeout(() => setImportMsg(null), 4000);
-        }
-      };
-      reader.readAsText(file);
-      e.target.value = "";
-    },
-    [importData],
-  );
-
-  const handleCreateList = () => {
-    const trimmed = newListName.trim();
-    if (trimmed) {
-      createList(trimmed);
-      setNewListName("");
-      setShowNewList(false);
+  const handleImport = async (file: File) => {
+    try {
+      const { added, skipped, unreadable } = importData(await file.text());
+      setImportMsg(
+        [
+          `Imported ${added} word${added !== 1 ? "s" : ""}`,
+          skipped > 0 && `${skipped} already saved`,
+          unreadable > 0 && `${unreadable} couldn't be read`,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      );
+    } catch {
+      setImportMsg("That file isn't a Lexicon export, so nothing was imported.");
     }
   };
+
+  // The result of an import shows for a few seconds
+  useEffect(() => {
+    if (!importMsg) return;
+    const t = setTimeout(() => setImportMsg(null), 4000);
+    return () => clearTimeout(t);
+  }, [importMsg]);
 
   // Show list detail view
   if (activeList) {
@@ -242,62 +190,15 @@ export default function SavedPage() {
       <div className={styles.page}>
         <header className={styles.header}>
           <h2 className={styles.title}>Saved</h2>
-          <button
-            className={styles.toolBtn}
-            onClick={() => fileInputRef.current?.click()}
-          >
-            <Upload size={14} strokeWidth={2} />
-            Import
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".json"
-            onChange={handleImport}
-            style={{ display: "none" }}
-          />
+          <ImportButton onFile={(file) => void handleImport(file)} />
         </header>
-        {importMsg && <p className={styles.importMsg}>{importMsg}</p>}
+        {importMsg && (
+          <p className={styles.importMsg} role="status">
+            {importMsg}
+          </p>
+        )}
 
-        {/* Lists section even when no saved words */}
-        <section className={styles.listsSection}>
-          <div className={styles.listsSectionHeader}>
-            <h3 className={styles.listsSectionTitle}>Lists</h3>
-            <button className={styles.newListBtn} onClick={() => setShowNewList(true)}>
-              <Plus size={14} strokeWidth={2.5} />
-            </button>
-          </div>
-          {showNewList && (
-            <div className={styles.newListRow}>
-              <input
-                className={styles.newListInput}
-                value={newListName}
-                onChange={(e) => setNewListName(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") handleCreateList();
-                  if (e.key === "Escape") {
-                    setShowNewList(false);
-                    setNewListName("");
-                  }
-                }}
-                placeholder="List name…"
-                autoFocus
-              />
-              <button className={styles.newListSave} onClick={handleCreateList}>
-                Create
-              </button>
-            </div>
-          )}
-          <div className={styles.listGrid}>
-            {lists.map((list) => (
-              <ListCard
-                key={list.id}
-                list={list}
-                onOpen={() => setActiveListId(list.id)}
-              />
-            ))}
-          </div>
-        </section>
+        <ListsSection onOpen={setActiveListId} />
 
         <EmptyState
           icon={<Heart size={28} />}
@@ -323,64 +224,21 @@ export default function SavedPage() {
           </span>
         </div>
         <div className={styles.headerRight}>
-          <button
-            className={styles.toolBtn}
-            onClick={() => fileInputRef.current?.click()}
-          >
-            <Upload size={14} strokeWidth={2} />
-            Import
-          </button>
+          <ImportButton onFile={(file) => void handleImport(file)} />
           <button className={styles.toolBtn} onClick={handleExport}>
             <Download size={14} strokeWidth={2} />
             Export
           </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".json"
-            onChange={handleImport}
-            style={{ display: "none" }}
-          />
         </div>
       </header>
 
-      {importMsg && <p className={styles.importMsg}>{importMsg}</p>}
+      {importMsg && (
+        <p className={styles.importMsg} role="status">
+          {importMsg}
+        </p>
+      )}
 
-      {/* Lists */}
-      <section className={styles.listsSection}>
-        <div className={styles.listsSectionHeader}>
-          <h3 className={styles.listsSectionTitle}>Lists</h3>
-          <button className={styles.newListBtn} onClick={() => setShowNewList(true)}>
-            <Plus size={14} strokeWidth={2.5} />
-          </button>
-        </div>
-        {showNewList && (
-          <div className={styles.newListRow}>
-            <input
-              className={styles.newListInput}
-              value={newListName}
-              onChange={(e) => setNewListName(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") handleCreateList();
-                if (e.key === "Escape") {
-                  setShowNewList(false);
-                  setNewListName("");
-                }
-              }}
-              placeholder="List name…"
-              autoFocus
-            />
-            <button className={styles.newListSave} onClick={handleCreateList}>
-              Create
-            </button>
-          </div>
-        )}
-        <div className={styles.listGrid}>
-          {lists.map((list) => (
-            <ListCard key={list.id} list={list} onOpen={() => setActiveListId(list.id)} />
-          ))}
-        </div>
-      </section>
+      <ListsSection onOpen={setActiveListId} />
 
       {/* All saved words */}
       <section>
@@ -394,11 +252,13 @@ export default function SavedPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Filter words…"
+                aria-label="Filter words"
                 className={styles.filterInput}
               />
               <button
                 className={`${styles.filterClear} ${search ? styles.filterClearVisible : ""}`}
                 onClick={() => setSearch("")}
+                aria-label="Clear"
                 tabIndex={search ? 0 : -1}
               >
                 <X size={12} strokeWidth={2.5} />
@@ -410,11 +270,7 @@ export default function SavedPage() {
         <div className={styles.wordList}>
           <AnimatePresence mode="popLayout">
             {sorted.map((sw) => (
-              <WordRow
-                key={sw.word}
-                word={sw.word}
-                onOpen={() => setModalWord(sw.word)}
-              />
+              <WordRow key={sw.word} word={sw.word} onOpen={() => setModalWord(sw.word)} />
             ))}
           </AnimatePresence>
         </div>
@@ -425,14 +281,7 @@ export default function SavedPage() {
       </section>
 
       {/* Full word modal */}
-      <WordModal isOpen={!!modalWord} onClose={() => setModalWord(null)}>
-        {modalEntry.isLoading && (
-          <div className={styles.modalLoading}>
-            <div className={styles.spinner} />
-          </div>
-        )}
-        {modalEntry.data && modalEntry.data[0] && <WordCard entry={modalEntry.data[0]} />}
-      </WordModal>
+      <SavedWordModal word={modalWord} onClose={() => setModalWord(null)} />
     </div>
   );
 }

@@ -41,9 +41,7 @@ test("one device's change and delete reach another", async (t) => {
   assert.deepEqual(b.changes, [["word/ember", '{"a":1}']]);
 
   await post({ epoch: a.epoch, since: a.rev, changes: [["word/ember", null]] });
-  const b2 = (await (
-    await post({ epoch: b.epoch, since: b.rev, changes: [] })
-  ).json()) as Reply;
+  const b2 = (await (await post({ epoch: b.epoch, since: b.rev, changes: [] })).json()) as Reply;
   assert.deepEqual(b2.changes, [["word/ember", null]]);
 });
 
@@ -64,9 +62,7 @@ test("a device from another database, or ahead of this one, is reset and not app
   assert.deepEqual(await (await post({ epoch: null, since: 9, changes })).json(), {
     reset: true,
   });
-  const now = (await (
-    await post({ epoch: null, since: 0, changes: [] })
-  ).json()) as Reply;
+  const now = (await (await post({ epoch: null, since: 0, changes: [] })).json()) as Reply;
   assert.equal(now.rev, 0);
 });
 
@@ -77,4 +73,5 @@ test("bad requests are refused", async (t) => {
   assert.equal((await post({})).status, 400);
   assert.equal((await post({ ...ok, changes: [["other/x", "{}"]] })).status, 400);
   assert.equal((await post({ ...ok, changes: [["word/x", "nope"]] })).status, 400);
+  assert.equal((await post({ ...ok, changes: [["word/%E0%A4%A", "{}"]] })).status, 400);
 });

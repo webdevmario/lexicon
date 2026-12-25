@@ -1,8 +1,8 @@
 import type { QuizQuestion, QuizQuestionType, SavedWord, WordEntry } from "@/types";
 
-/** Pick a random element from an array */
+/** A random element; the array must have one */
 function pick<T>(arr: T[]): T {
-  return arr[Math.floor(Math.random() * arr.length)];
+  return arr[Math.floor(Math.random() * arr.length)]!;
 }
 
 /** Shuffle an array (Fisher-Yates) */
@@ -10,7 +10,7 @@ function shuffle<T>(arr: T[]): T[] {
   const copy = [...arr];
   for (let i = copy.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
+    [copy[i], copy[j]] = [copy[j]!, copy[i]!];
   }
   return copy;
 }
@@ -23,10 +23,7 @@ function escapeRegExp(text: string): string {
  * Generates a definition-match question:
  * "Which word means [definition]?" with 4 choices.
  */
-function makeDefinitionMatch(
-  target: WordEntry,
-  distractorWords: string[],
-): QuizQuestion | null {
+function makeDefinitionMatch(target: WordEntry, distractorWords: string[]): QuizQuestion | null {
   const firstDef = target.meanings[0]?.definitions[0]?.definition;
   if (!firstDef) return null;
 
@@ -47,10 +44,7 @@ function makeDefinitionMatch(
  * Generates a reverse-lookup question:
  * "What is the definition of [word]?" with 4 definition choices.
  */
-function makeReverseLookup(
-  target: WordEntry,
-  distractorEntries: WordEntry[],
-): QuizQuestion | null {
+function makeReverseLookup(target: WordEntry, distractorEntries: WordEntry[]): QuizQuestion | null {
   const correctDef = target.meanings[0]?.definitions[0]?.definition;
   if (!correctDef) return null;
 
@@ -159,18 +153,12 @@ export function generateQuiz(
     const distractorWords = allWords.filter((w) => w !== target.word);
     if (distractorWords.length < 3) break;
 
-    const questionTypes: QuizQuestionType[] = [
-      "definition-match",
-      "reverse-lookup",
-      "synonym-pick",
-    ];
+    const questionTypes: QuizQuestionType[] = ["definition-match", "reverse-lookup", "synonym-pick"];
     const type = pick(questionTypes);
 
     let question: QuizQuestion | null = null;
 
-    const distractorEntries = distractorWords
-      .map((w) => entries.get(w))
-      .filter((e): e is WordEntry => !!e);
+    const distractorEntries = distractorWords.map((w) => entries.get(w)).filter((e): e is WordEntry => !!e);
 
     switch (type) {
       case "definition-match":

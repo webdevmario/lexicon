@@ -1,5 +1,7 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
+import { readExport } from "@/lib/exportFile";
+import { storage } from "@/lib/storage";
 import type { MasteryLevel, QuizAttempt, SavedWord } from "@/types";
 import { useListStore } from "@/stores/listStore";
 
@@ -37,8 +39,8 @@ interface WordStore {
   /** Export saved words and lists as a portable JSON string */
   exportData: () => string;
 
-  /** Import words (and lists, if present) from a JSON string; merges, doesn't overwrite */
-  importData: (json: string) => { added: number; skipped: number };
+  /** Import words (and lists, if present) from a JSON string; merges, doesn't overwrite. Throws if it isn't an export */
+  importData: (json: string) => { added: number; skipped: number; unreadable: number };
 }
 
 export const useWordStore = create<WordStore>()(
@@ -145,67 +147,32 @@ export const useWordStore = create<WordStore>()(
         const exportPayload = {
           version: 2,
           exportedAt: new Date().toISOString(),
-          words: state.order
-            .map((w) => state.words[w])
-            .filter((w): w is SavedWord => !!w),
+          words: state.order.map((w) => state.words[w]).filter((w): w is SavedWord => !!w),
           lists: useListStore.getState().lists,
         };
         return JSON.stringify(exportPayload, null, 2);
       },
 
       importData: (json: string) => {
-        const parsed = JSON.parse(json);
-
-        // Support both formats: { words: [...] } and raw array
-        const incoming: SavedWord[] = Array.isArray(parsed)
-          ? parsed
-          : (parsed?.words ?? []);
-
-        if (!Array.isArray(incoming)) {
-          throw new Error("Invalid import format.");
-        }
-
+        const { words: incoming, lists, unreadable } = readExport(json);
+        const words = { ...get().words };
+        const order = [...get().order];
         let added = 0;
-        let skipped = 0;
-
-        const currentWords = get().words;
-        const newWords = { ...currentWords };
-        const newOrder = [...get().order];
-
         for (const entry of incoming) {
-          const word =
-            typeof entry?.word === "string" ? entry.word.trim().toLowerCase() : "";
-          if (!word) {
-            skipped++;
-            continue;
-          }
-
-          if (newWords[word]) {
-            skipped++;
-            continue;
-          }
-
-          newWords[word] = {
-            id: entry.id ?? `${word}-${Date.now()}`,
-            word,
-            savedAt: entry.savedAt ?? Date.now(),
-            note: entry.note,
-            mastery: entry.mastery ?? "new",
-            quizHistory: entry.quizHistory ?? [],
-          };
-          newOrder.unshift(word);
+          if (words[entry.word]) continue;
+          words[entry.word] = entry;
+          order.unshift(entry.word);
           added++;
         }
 
-        set({ words: newWords, order: newOrder });
-        if (!Array.isArray(parsed) && Array.isArray(parsed?.lists)) {
-          useListStore.getState().mergeLists(parsed.lists);
-        }
-        return { added, skipped };
+        set({ words, order });
+        useListStore.getState().mergeLists(lists);
+        return { added, skipped: incoming.length - added, unreadable };
       },
     }),
     {
       name: "lexicon-words",
+      storage: createJSONStorage(() => storage),
     },
   ),
 );

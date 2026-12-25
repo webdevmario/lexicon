@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Search, Sparkles, Heart, GraduationCap, BookOpen } from "lucide-react";
 import SearchModal from "@/components/SearchModal";
+import SyncNotice from "@/components/SyncNotice";
 import { useSearchStore } from "@/stores/searchStore";
 import styles from "./Shell.module.css";
 
@@ -46,11 +47,7 @@ export default function Shell() {
         </div>
 
         {/* Search trigger */}
-        <button
-          className={styles.searchTrigger}
-          onClick={() => open()}
-          aria-label="Look up a word"
-        >
+        <button className={styles.searchTrigger} onClick={() => open()} aria-label="Look up a word">
           <Search size={15} strokeWidth={2} />
           <span className={styles.searchTriggerText}>Look up a word…</span>
           <kbd className={styles.searchTriggerKbd}>&#8984;K</kbd>
@@ -62,9 +59,7 @@ export default function Shell() {
               <NavLink
                 to={to}
                 end={to === "/"}
-                className={({ isActive }) =>
-                  `${styles.navLink} ${isActive ? styles.active : ""}`
-                }
+                className={({ isActive }) => `${styles.navLink} ${isActive ? styles.active : ""}`}
               >
                 <Icon size={17} strokeWidth={2} />
                 <span>{label}</span>
@@ -78,6 +73,7 @@ export default function Shell() {
         <Outlet />
       </main>
 
+      <SyncNotice />
       <SearchModal isOpen={isOpen} onClose={close} initialWord={word} />
     </div>
   );

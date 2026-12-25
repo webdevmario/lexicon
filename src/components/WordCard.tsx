@@ -15,7 +15,7 @@ interface WordCardProps {
 
 export default function WordCard({ entry, compact = false }: WordCardProps) {
   const { isSaved, saveWord, removeWord } = useWordStore();
-  const { play, isPlaying } = useAudioPlayer();
+  const { play, isPlaying, failed } = useAudioPlayer();
   const { lists, addWordToList, removeWordFromList } = useListStore();
   const [showListMenu, setShowListMenu] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -57,22 +57,20 @@ export default function WordCard({ entry, compact = false }: WordCardProps) {
     >
       {/* Word heading */}
       <header className={styles.header}>
-        <h1 className={compact ? styles.wordCompact : styles.word}>
-          {entry.word}
-        </h1>
+        <h1 className={compact ? styles.wordCompact : styles.word}>{entry.word}</h1>
         {phonetic && <span className={styles.phonetic}>{phonetic}</span>}
       </header>
 
-      {/* Actions — below the word */}
+      {/* Actions, below the word */}
       <div className={styles.actions}>
         {audioUrl && (
           <button
             className={`${styles.actionBtn} ${isPlaying ? styles.playing : ""}`}
             onClick={handlePronounce}
-            aria-label="Pronounce word"
+            aria-label={failed ? "Couldn't play the pronunciation. Try again" : "Pronounce word"}
           >
             <Volume2 size={15} strokeWidth={2} />
-            <span>Listen</span>
+            <span>{failed ? "Couldn't play" : "Listen"}</span>
           </button>
         )}
         <button
@@ -80,11 +78,7 @@ export default function WordCard({ entry, compact = false }: WordCardProps) {
           onClick={handleHeart}
           aria-label={saved ? "Remove from saved" : "Save word"}
         >
-          <Heart
-            size={15}
-            strokeWidth={2}
-            fill={saved ? "currentColor" : "none"}
-          />
+          <Heart size={15} strokeWidth={2} fill={saved ? "currentColor" : "none"} />
           <span>{saved ? "Saved" : "Save"}</span>
         </button>
         <div className={styles.listMenuWrap} ref={menuRef}>
@@ -94,7 +88,11 @@ export default function WordCard({ entry, compact = false }: WordCardProps) {
             aria-label="Add to list"
           >
             <ListPlus size={15} strokeWidth={2} />
-            <span>{wordListCount > 0 ? `In ${wordListCount} list${wordListCount !== 1 ? "s" : ""}` : "Add to List"}</span>
+            <span>
+              {wordListCount > 0
+                ? `In ${wordListCount} list${wordListCount !== 1 ? "s" : ""}`
+                : "Add to List"}
+            </span>
           </button>
           {showListMenu && (
             <div className={styles.listMenu}>
@@ -134,15 +132,9 @@ export default function WordCard({ entry, compact = false }: WordCardProps) {
 
             <ol className={styles.defList}>
               {meaning.definitions.slice(0, compact ? 2 : 5).map((def, j) => (
-                <li
-                  key={j}
-                  className={styles.defItem}
-                  style={{ animationDelay: `${(i * 3 + j) * 50}ms` }}
-                >
+                <li key={j} className={styles.defItem} style={{ animationDelay: `${(i * 3 + j) * 50}ms` }}>
                   <p className={styles.defText}>{def.definition}</p>
-                  {def.example && !compact && (
-                    <p className={styles.example}>"{def.example}"</p>
-                  )}
+                  {def.example && !compact && <p className={styles.example}>"{def.example}"</p>}
                 </li>
               ))}
             </ol>

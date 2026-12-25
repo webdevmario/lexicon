@@ -1,7 +1,7 @@
+import { DEFINITION_PREFIX } from "@/lib/storage";
 import type { WordEntry } from "@/types";
 
 const API_BASE = "https://api.dictionaryapi.dev/api/v2/entries/en";
-const CACHE_PREFIX = "lexicon-def:";
 
 /** The API has no entry for this word. Not worth retrying. */
 export class WordNotFoundError extends Error {}
@@ -15,7 +15,7 @@ export class WordNotFoundError extends Error {}
 
 function readCache(word: string): WordEntry[] | null {
   try {
-    const raw = localStorage.getItem(CACHE_PREFIX + word);
+    const raw = localStorage.getItem(DEFINITION_PREFIX + word);
     return raw ? (JSON.parse(raw) as WordEntry[]) : null;
   } catch {
     return null;
@@ -24,7 +24,7 @@ function readCache(word: string): WordEntry[] | null {
 
 function writeCache(word: string, entries: WordEntry[]) {
   try {
-    localStorage.setItem(CACHE_PREFIX + word, JSON.stringify(entries));
+    localStorage.setItem(DEFINITION_PREFIX + word, JSON.stringify(entries));
   } catch {
     // Storage full or blocked: the in-memory query cache still works.
   }
@@ -51,9 +51,7 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function request(word: string): Promise<Response> {
   for (let attempt = 0; ; attempt++) {
-    const response = await withSlot(() =>
-      fetch(`${API_BASE}/${encodeURIComponent(word)}`),
-    );
+    const response = await withSlot(() => fetch(`${API_BASE}/${encodeURIComponent(word)}`));
     if (response.status !== 429 || attempt >= 4) return response;
     const retryAfter = Number(response.headers.get("Retry-After"));
     await sleep(retryAfter > 0 ? retryAfter * 1000 : 1500 * 2 ** attempt);
@@ -71,7 +69,10 @@ export async function fetchWord(word: string): Promise<WordEntry[]> {
   const cached = readCache(trimmed);
   if (cached) return cached;
 
-  const response = await request(trimmed);
+  const response = await request(trimmed).catch((err: unknown) => {
+    console.error(`Couldn't look up "${trimmed}"`, err);
+    throw new Error("Can't reach the dictionary. Check your connection and try again.", { cause: err });
+  });
 
   if (response.status === 404) {
     throw new WordNotFoundError(`No definitions found for "${trimmed}".`);

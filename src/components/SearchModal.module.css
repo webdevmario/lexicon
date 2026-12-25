@@ -211,8 +211,7 @@
 
 @media (max-width: 720px) {
   .overlay {
-    padding: calc(var(--space-sm) + env(safe-area-inset-top)) var(--space-sm)
-      var(--space-sm);
+    padding: calc(var(--space-sm) + env(safe-area-inset-top)) var(--space-sm) var(--space-sm);
   }
 
   .panel {

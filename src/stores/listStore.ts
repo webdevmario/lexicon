@@ -1,5 +1,6 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
+import { storage } from "@/lib/storage";
 
 export interface WordList {
   id: string;
@@ -74,9 +75,7 @@ export const useListStore = create<ListStore>()(
         const lower = word.toLowerCase();
         set((state) => ({
           lists: state.lists.map((l) =>
-            l.id === listId && !l.words.includes(lower)
-              ? { ...l, words: [...l.words, lower] }
-              : l,
+            l.id === listId && !l.words.includes(lower) ? { ...l, words: [...l.words, lower] } : l,
           ),
         }));
       },
@@ -99,24 +98,13 @@ export const useListStore = create<ListStore>()(
         let added = 0;
         const lists = [...get().lists];
         for (const list of incoming) {
-          if (!list || typeof list.name !== "string" || !Array.isArray(list.words))
-            continue;
-          const words = list.words
-            .filter((w): w is string => typeof w === "string")
-            .map((w) => w.toLowerCase());
           const i = lists.findIndex((l) => l.id === list.id || l.name === list.name);
-          if (i >= 0) {
-            lists[i] = {
-              ...lists[i],
-              words: [...new Set([...lists[i].words, ...words])],
-            };
+          const mine = lists[i];
+          const words = [...new Set([...(mine?.words ?? []), ...list.words])];
+          if (mine) {
+            lists[i] = { ...mine, words };
           } else {
-            lists.push({
-              id: list.id ?? `list-${Date.now()}-${added}`,
-              name: list.name,
-              words,
-              createdAt: list.createdAt ?? Date.now(),
-            });
+            lists.push({ id: list.id, name: list.name, words, createdAt: list.createdAt });
             added++;
           }
         }
@@ -126,6 +114,7 @@ export const useListStore = create<ListStore>()(
     }),
     {
       name: "lexicon-lists",
+      storage: createJSONStorage(() => storage),
     },
   ),
 );

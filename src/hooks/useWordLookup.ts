@@ -9,14 +9,13 @@ export function wordQueryOptions(word: string | undefined) {
     queryFn: () => fetchWord(word!),
     enabled: !!word && word.trim().length > 0,
     staleTime: Infinity,
-    retry: (count: number, error: Error) =>
-      !(error instanceof WordNotFoundError) && count < 1,
+    retry: (count: number, error: Error) => !(error instanceof WordNotFoundError) && count < 1,
   };
 }
 
 /**
  * Fetches and caches a word's definition data.
- * Cache persists for the session — avoids re-fetching the same word.
+ * Cache persists for the session, so the same word is fetched once.
  */
 export function useWordLookup(word: string | undefined) {
   return useQuery<WordEntry[], Error>(wordQueryOptions(word));

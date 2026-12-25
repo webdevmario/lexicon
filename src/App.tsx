@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import Shell from "@/components/Shell";
 import DiscoverPage from "@/pages/DiscoverPage";
@@ -25,6 +25,7 @@ export default function App() {
             <Route path="search" element={<DiscoverPage />} />
             <Route path="saved" element={<SavedPage />} />
             <Route path="practice" element={<PracticePage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
       </BrowserRouter>

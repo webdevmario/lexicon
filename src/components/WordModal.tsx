@@ -6,10 +6,12 @@ import styles from "./WordModal.module.css";
 interface WordModalProps {
   isOpen: boolean;
   onClose: () => void;
+  /** What a screen reader calls it */
+  label: string;
   children: React.ReactNode;
 }
 
-export default function WordModal({ isOpen, onClose, children }: WordModalProps) {
+export default function WordModal({ isOpen, onClose, label, children }: WordModalProps) {
   // Close on Escape
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
@@ -42,6 +44,9 @@ export default function WordModal({ isOpen, onClose, children }: WordModalProps)
         >
           <motion.div
             className={styles.modal}
+            role="dialog"
+            aria-modal="true"
+            aria-label={label}
             initial={{ opacity: 0, y: 30, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.97 }}
