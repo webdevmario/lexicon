@@ -73,4 +73,5 @@ test("bad requests are refused", async (t) => {
   assert.equal((await post({})).status, 400);
   assert.equal((await post({ ...ok, changes: [["other/x", "{}"]] })).status, 400);
   assert.equal((await post({ ...ok, changes: [["word/x", "nope"]] })).status, 400);
+  assert.equal((await post({ ...ok, changes: [["word/%E0%A4%A", "{}"]] })).status, 400);
 });

@@ -1,5 +1,7 @@
 # Lexicon
 
+**This repo is public.** No hostnames, saved words or database contents in code, commits, PRs or this file.
+
 A local-first vocabulary app for discovering, saving, and mastering words. Every device syncs to one central database on the Mac mini.
 
 ## Stack
@@ -10,9 +12,9 @@ A local-first vocabulary app for discovering, saving, and mastering words. Every
 - **TanStack Query** for API caching
 - **Framer Motion** for animations
 - **Node + `node:sqlite`** for the sync server (no dependencies, Node runs the TypeScript directly)
-- **CSS Modules** (scoped `.module.css` per component) — no Tailwind
+- **CSS Modules** (scoped `.module.css` per component), no Tailwind
 - **Lucide React** for icons
-- **Free Dictionary API** (`dictionaryapi.dev`) — no API key needed
+- **Free Dictionary API** (`dictionaryapi.dev`), no API key needed
 
 ## Project layout
 
@@ -28,7 +30,8 @@ src/
 server/
   server.mts    # Serves the built site and the API
   sync.mts      # POST /api/sync and the SQLite database
-  test/         # npm test
+  test/         # The server's tests
+test/           # The page and sync, against the real server and a pretend dictionary
 ```
 
 ## Commands
@@ -36,16 +39,17 @@ server/
 ```bash
 npm run dev          # Start dev server (localhost:3000), with its own test database in .data/
 npm run build        # Type-check + production build (tsc -b && vite build)
-npm run typecheck    # Type-check only (tsc --noEmit)
-npm test             # Sync server tests (node --test)
-npm run lint         # ESLint with auto-fix
+npm run validate     # Types, lint, formatting and all the tests
+npm run typecheck    # Types only (tsc -b)
+npm test             # Server tests (node --test), then the page's (Vitest)
+npm run lint         # Oxlint (npm run lint:fix fixes what it can)
 npm run format       # Prettier
 npm run deploy       # Build, then copy the site to ~/Sites/lexicon/www and the server to ~/Sites/lexicon (see Hosting)
 ```
 
 ## Hosting
 
-- Live on the tailnet: https://shady-mac-mini.taila545c3.ts.net:8452 (Springboard tile under Learning)
+- Live on the tailnet, port 8452 (the full address is on the Springboard tile under Learning)
 - Deploys and the LaunchAgent use devkit (`~/Documents/development/projects/devkit`, private; tools on PATH in `~/.local/bin`). Moved onto it 2026-12-07
 - LaunchAgent `com.webdevmario.lexicon` (template in `scripts/launchd/`; install or reinstall with `install-agent com.webdevmario.lexicon`) runs `~/Sites/lexicon/server.mts` on 127.0.0.1:5590; `tailscale serve --bg --https=8452 http://127.0.0.1:5590` adds HTTPS. Logs: `~/Library/Logs/lexicon/serve.log`
 - `server.mts` gives extensionless unknown paths `index.html`, so BrowserRouter deep links like `/saved` work
@@ -65,26 +69,37 @@ npm run deploy       # Build, then copy the site to ~/Sites/lexicon/www and the 
 - Sync (`lib/sync.ts`, `lib/syncDocs.ts`): the stores still read and write localStorage, so the app works offline. The collection is split into small documents (`word/…`, `quiz/…`, `list/…`, `member/…`); `lexicon-sync` in localStorage holds what the database had at the last sync, and each sync sends the difference and applies what other devices changed. Runs on load, 400 ms after a change, on focus, on reconnect, and every 30 s while visible. Same document changed on two devices: the last to sync wins
 - A new saved field must be added to `toDocs` in `syncDocs.ts` or it won't sync (and is lost when that word is updated from another device)
 - A device's first sync merges both sides and deletes nothing. The same happens if its saved words go missing or the database is replaced
-- Dark theme with violet accent — all colors via CSS custom properties in `index.css`
+- Dark theme with violet accent, all colors via CSS custom properties in `index.css`
+
+## Code standards
+
+Rules: `~/Documents/claude/projects/code-standards/core.md`. Prettier (110 characters) and Oxlint use the shared settings.
+`npm run validate` passes before every commit, and GitHub runs it plus the build on every PR.
+
+- Everything saved in the browser goes through `lib/storage.ts`, which never throws. With no room left it drops cached definitions
+  first, then carries on from memory, and `SyncNotice` says so if the Mac can't be reached either.
+- `saveState` in `sync.ts` must never save newer sync state beside older words: the next visit would read the missing words as
+  deleted and delete them everywhere.
+- One key the server refuses blocks every later sync from that device, so `lib/exportFile.ts` checks an import before it's saved.
 
 ## Style conventions
 
-- CSS Modules only — one `.module.css` per component, no inline styles except dynamic values
-- Use existing CSS variables (`--bg-card`, `--accent`, `--space-md`, etc.) — never hardcode colors or spacing
+- CSS Modules only, one `.module.css` per component, no inline styles except dynamic values
+- Use existing CSS variables (`--bg-card`, `--accent`, `--space-md`, etc.), never hardcode colors or spacing
 - Fonts: `--font-display` (DM Serif Display) for headings, `--font-body` (General Sans) for UI, `--font-mono` (JetBrains Mono) for code/technical
 - Animations: Framer Motion with the standard ease `[0.16, 1, 0.3, 1]`
 - Icons: Lucide React, size 14-20, strokeWidth 2
 
 ## Design preferences
 
-- Minimalistic — favor clean whitespace over dense information
+- Minimalistic, favor clean whitespace over dense information
 - Word cards in saved view show just the word, nothing else
-- Search is a modal overlay, not a page — triggered from sidebar or ⌘K
+- Search is a modal overlay, not a page, triggered from sidebar or ⌘K
 - Lists (Liked Words, Favorites, Interesting Words + custom) are a first-class concept on the Saved page
 
 ## Open work
 
-Updated 2026-12-21 (central database and sync, live since that day).
+Updated 2026-12-24.
 
 Proposed improvements, waiting on Mario to pick (none built yet):
 
@@ -94,4 +109,5 @@ Proposed improvements, waiting on Mario to pick (none built yet):
 4. **Lists polish.** Put the open list in the URL (`/saved/:listId`) so back and deep links work; remove a word from a list inside the list view; drag to reorder.
 5. **Saved view.** CLAUDE.md says saved cards show just the word, but rows show the first definition. Decide which one Mario wants.
 
-Known gaps: Export/Import was not clicked through in a browser after the 11-28 change that adds lists to the export (type-checked only). Tests cover the sync server only.
+Code standards are done ([PR #6](https://github.com/webdevmario/lexicon/pull/6), 2026-12-24): formatting, lint, checks on GitHub,
+clear messages when something fails, and tests for the page and sync. Dependency upgrades come later.

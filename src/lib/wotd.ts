@@ -120,7 +120,7 @@ function seededRandom(seed: number) {
  * Same word for everyone on the same calendar day.
  */
 export function getWordOfTheDay(): string {
-  return CURATED_WORDS[localDayNumber() % CURATED_WORDS.length];
+  return CURATED_WORDS[localDayNumber() % CURATED_WORDS.length]!;
 }
 
 /**
@@ -135,7 +135,7 @@ export function getDiscoveryWords(count = 4): string[] {
   // Partial Fisher-Yates: the first `count` slots end up a random sample
   for (let i = 0; i < Math.min(count, pool.length); i++) {
     const j = i + Math.floor(random() * (pool.length - i));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
+    [pool[i], pool[j]] = [pool[j]!, pool[i]!];
   }
   return pool.slice(0, count);
 }

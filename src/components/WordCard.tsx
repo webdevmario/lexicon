@@ -15,7 +15,7 @@ interface WordCardProps {
 
 export default function WordCard({ entry, compact = false }: WordCardProps) {
   const { isSaved, saveWord, removeWord } = useWordStore();
-  const { play, isPlaying } = useAudioPlayer();
+  const { play, isPlaying, failed } = useAudioPlayer();
   const { lists, addWordToList, removeWordFromList } = useListStore();
   const [showListMenu, setShowListMenu] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -61,16 +61,16 @@ export default function WordCard({ entry, compact = false }: WordCardProps) {
         {phonetic && <span className={styles.phonetic}>{phonetic}</span>}
       </header>
 
-      {/* Actions — below the word */}
+      {/* Actions, below the word */}
       <div className={styles.actions}>
         {audioUrl && (
           <button
             className={`${styles.actionBtn} ${isPlaying ? styles.playing : ""}`}
             onClick={handlePronounce}
-            aria-label="Pronounce word"
+            aria-label={failed ? "Couldn't play the pronunciation. Try again" : "Pronounce word"}
           >
             <Volume2 size={15} strokeWidth={2} />
-            <span>Listen</span>
+            <span>{failed ? "Couldn't play" : "Listen"}</span>
           </button>
         )}
         <button

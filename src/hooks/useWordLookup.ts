@@ -15,7 +15,7 @@ export function wordQueryOptions(word: string | undefined) {
 
 /**
  * Fetches and caches a word's definition data.
- * Cache persists for the session — avoids re-fetching the same word.
+ * Cache persists for the session, so the same word is fetched once.
  */
 export function useWordLookup(word: string | undefined) {
   return useQuery<WordEntry[], Error>(wordQueryOptions(word));

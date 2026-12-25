@@ -379,6 +379,12 @@
 
 /* ── Modal loading ───────────────────────── */
 
+.modalError {
+  padding: var(--space-xl) var(--space-lg);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
 .modalLoading {
   display: flex;
   justify-content: center;

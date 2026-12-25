@@ -5,7 +5,7 @@
 // - /assets/ files have hashed names and are cached for a year; everything else revalidates.
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
-import { createServer, type ServerResponse } from "node:http";
+import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { openSync } from "./sync.mts";
@@ -50,14 +50,14 @@ function plain(res: ServerResponse, status: number, text: string) {
 
 const api = openSync();
 
-createServer(async (req, res) => {
+async function handle(req: IncomingMessage, res: ServerResponse) {
   try {
     if (await api.handle(req, res)) return;
     if (req.method !== "GET" && req.method !== "HEAD") {
       return plain(res, 405, "Method not allowed");
     }
 
-    let path = (req.url ?? "/").split("?")[0];
+    let [path = "/"] = (req.url ?? "/").split("?");
     if (path.endsWith("/")) path += "index.html";
     let file = fileFor(path);
     if (!file) return plain(res, 400, "Bad path");
@@ -81,6 +81,8 @@ createServer(async (req, res) => {
     if (!res.headersSent) plain(res, 500, "Server error");
     else res.destroy();
   }
-}).listen(PORT, "127.0.0.1", () => {
+}
+
+createServer((req, res) => void handle(req, res)).listen(PORT, "127.0.0.1", () => {
   console.log(`Lexicon on http://127.0.0.1:${PORT} (serving ${ROOT})`);
 });

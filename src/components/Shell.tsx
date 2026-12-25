@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Search, Sparkles, Heart, GraduationCap, BookOpen } from "lucide-react";
 import SearchModal from "@/components/SearchModal";
+import SyncNotice from "@/components/SyncNotice";
 import { useSearchStore } from "@/stores/searchStore";
 import styles from "./Shell.module.css";
 
@@ -72,6 +73,7 @@ export default function Shell() {
         <Outlet />
       </main>
 
+      <SyncNotice />
       <SearchModal isOpen={isOpen} onClose={close} initialWord={word} />
     </div>
   );

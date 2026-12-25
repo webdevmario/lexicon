@@ -86,7 +86,7 @@ export function openSync(dataDir = defaultDataDir()) {
 
   /** Handles /api/* requests. Returns false if the path isn't an API path. */
   async function handle(req: IncomingMessage, res: ServerResponse): Promise<boolean> {
-    const path = (req.url ?? "/").split("?")[0];
+    const [path = "/"] = (req.url ?? "/").split("?");
     if (!path.startsWith("/api/")) return false;
     try {
       if (path !== "/api/sync") throw new HttpError(404, "No such API path.");
@@ -157,10 +157,20 @@ function validate(body: unknown) {
   };
 }
 
+/** Every device decodes every key, so one that can't be decoded would stop them all from syncing. */
+function decodes(key: string) {
+  try {
+    decodeURIComponent(key);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function isChange(c: unknown): c is Change {
   if (!Array.isArray(c) || c.length !== 2) return false;
   const [key, value] = c;
-  if (typeof key !== "string" || !KEY.test(key)) return false;
+  if (typeof key !== "string" || !KEY.test(key) || !decodes(key)) return false;
   if (value === null) return true;
   if (typeof value !== "string") return false;
   try {

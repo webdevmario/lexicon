@@ -45,6 +45,9 @@ export default function SearchModal({ isOpen, onClose, initialWord = "" }: Searc
         >
           <motion.div
             className={styles.panel}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Look up a word"
             initial={{ opacity: 0, y: -20, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.98 }}
@@ -99,6 +102,7 @@ function SearchPanel({ initialWord, onClose }: { initialWord: string; onClose: (
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Look up any word…"
+          aria-label="Word"
           spellCheck={false}
           autoComplete="off"
           autoCapitalize="off"
@@ -134,7 +138,7 @@ function SearchPanel({ initialWord, onClose }: { initialWord: string; onClose: (
         )}
 
         {error && (
-          <div className={styles.errorWrap}>
+          <div className={styles.errorWrap} role="alert">
             <AlertCircle size={20} strokeWidth={2} />
             <span>{error.message}</span>
           </div>

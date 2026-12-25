@@ -1,4 +1,6 @@
+import { storage } from "@/lib/storage";
 import { useListStore } from "@/stores/listStore";
+import { useSyncStore } from "@/stores/syncStore";
 import { useWordStore } from "@/stores/wordStore";
 import { apply, diff, fromDocs, mergeFirst, toDocs, type Change, type Docs } from "@/lib/syncDocs";
 
@@ -30,9 +32,9 @@ function loadState(): SyncState {
     // If the words themselves are missing or unreadable, start over with a full merge.
     // Otherwise the empty collection would look like "everything was deleted".
     for (const key of STORE_KEYS) {
-      if (!JSON.parse(localStorage.getItem(key) ?? "null")?.state) return FRESH;
+      if (!JSON.parse(storage.getItem(key) ?? "null")?.state) return FRESH;
     }
-    const saved = JSON.parse(localStorage.getItem(SYNC_KEY) ?? "null");
+    const saved = JSON.parse(storage.getItem(SYNC_KEY) ?? "null");
     return saved ? { ...saved, base: new Map(saved.base) } : FRESH;
   } catch {
     return FRESH;
@@ -40,7 +42,11 @@ function loadState(): SyncState {
 }
 
 function saveState({ epoch, rev, base }: SyncState) {
-  localStorage.setItem(SYNC_KEY, JSON.stringify({ epoch, rev, base: [...base] }));
+  const state = JSON.stringify({ epoch, rev, base: [...base] });
+  // If the words didn't fit in this browser, its older copy of them mustn't be paired with this newer state:
+  // the next visit would take the missing words for deleted ones, and delete them everywhere.
+  if (STORE_KEYS.some(storage.isHeld)) storage.hold(SYNC_KEY, state);
+  else storage.setItem(SYNC_KEY, state);
 }
 
 /** True while sync itself writes to the stores, so that doesn't trigger another sync */
@@ -93,7 +99,7 @@ async function syncOnce(): Promise<boolean> {
 
   const reply = await post({ epoch, since: rev, changes });
   if (reply.reset) {
-    localStorage.removeItem(SYNC_KEY);
+    storage.removeItem(SYNC_KEY);
     return true;
   }
 
@@ -116,6 +122,13 @@ async function syncAll() {
   for (let i = 0; i < 5 && (await syncOnce()); i++);
 }
 
+/** Only worth a message when something here hasn't reached the Mac. */
+function reportProblem() {
+  if (diff(loadState().base, readLocal()).length === 0) return;
+  const kept = !STORE_KEYS.some(storage.isHeld);
+  useSyncStore.setState({ problem: kept ? "waiting" : "only-in-this-tab" });
+}
+
 let running = false;
 let again = false;
 
@@ -132,20 +145,24 @@ async function sync() {
       if (navigator.locks) await navigator.locks.request(SYNC_KEY, syncAll);
       else await syncAll();
     } while (again);
+    useSyncStore.setState({ problem: null });
   } catch (err) {
     // Offline or the server is down: changes wait here for the next try
     console.warn("Lexicon sync:", err);
+    reportProblem();
   } finally {
     running = false;
   }
 }
+
+const syncNow = () => void sync();
 
 export function startSync() {
   let timer: number | undefined;
   const onChange = () => {
     if (applying) return;
     window.clearTimeout(timer);
-    timer = window.setTimeout(sync, SAVE_DELAY);
+    timer = window.setTimeout(syncNow, SAVE_DELAY);
   };
   useWordStore.subscribe(onChange);
   useListStore.subscribe(onChange);
@@ -154,11 +171,11 @@ export function startSync() {
     if (!e.key || !STORE_KEYS.includes(e.key)) return;
     rehydrate();
   });
-  window.addEventListener("online", sync);
-  document.addEventListener("visibilitychange", sync);
+  window.addEventListener("online", syncNow);
+  document.addEventListener("visibilitychange", syncNow);
   window.setInterval(() => {
-    if (document.visibilityState === "visible") void sync();
+    if (document.visibilityState === "visible") syncNow();
   }, POLL_EVERY);
 
-  void sync();
+  syncNow();
 }

@@ -1,0 +1,28 @@
+.wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--space-lg);
+  z-index: 110;
+  display: flex;
+  justify-content: center;
+  padding: 0 var(--space-md);
+  pointer-events: none;
+}
+
+.notice {
+  max-width: 460px;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-md);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+}
+
+@media (max-width: 720px) {
+  .wrap {
+    bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+}

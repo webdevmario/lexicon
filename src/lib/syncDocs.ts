@@ -22,7 +22,10 @@ export interface Collection {
 const MASTERY: MasteryLevel[] = ["new", "learning", "familiar", "mastered"];
 
 const keyOf = (...parts: (string | number)[]) => parts.map((p) => encodeURIComponent(p)).join("/");
-const partsOf = (key: string) => key.split("/").map(decodeURIComponent);
+const partsOf = (key: string) => {
+  const [kind = "", name = "", rest = ""] = key.split("/").map(decodeURIComponent);
+  return [kind, name, rest] as const;
+};
 
 export function toDocs({ words, lists }: Pick<Collection, "words" | "lists">): Docs {
   const docs: Docs = new Map();
