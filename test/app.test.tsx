@@ -53,8 +53,8 @@ it("looks a word up, saves it and puts it in a list", async () => {
   expect(within(dialog).getByText("In 1 list")).toBeTruthy();
   await user.keyboard("{Escape}");
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-  expect(screen.getByRole("button", { name: /Favorites 1 word/ })).toBeTruthy();
-  expect(await button(/ember What ember means/)).toBeTruthy();
+  expect(screen.getByRole("button", { name: /Favorites\s*1 word/ })).toBeTruthy();
+  expect(await button(/ember\s*What ember means/)).toBeTruthy();
 });
 
 it("says why a look-up didn't work", async () => {
@@ -94,7 +94,7 @@ it("makes, renames and deletes a list, asking before it deletes", async () => {
   await open("/saved");
   await user.click(await button("New list"));
   await user.type(screen.getByRole("textbox", { name: "List name" }), " Weather {Enter}");
-  await user.click(await button(/Weather 0 words/));
+  await user.click(await button(/Weather\s*0 words/));
   await user.click(await button("Rename list"));
   await user.clear(screen.getByRole("textbox", { name: "List name" }));
   await user.keyboard("Sky{Enter}");
