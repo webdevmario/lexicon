@@ -31,13 +31,7 @@ export default function DiscoverPage() {
       >
         <span className={styles.date}>{dateString}</span>
         <h1 className={styles.title}>
-          Good{" "}
-          {today.getHours() < 12
-            ? "morning"
-            : today.getHours() < 18
-              ? "afternoon"
-              : "evening"}
-          .
+          Good {today.getHours() < 12 ? "morning" : today.getHours() < 18 ? "afternoon" : "evening"}.
         </h1>
         <p className={styles.subtitle}>
           {savedCount === 0
@@ -68,9 +62,7 @@ export default function DiscoverPage() {
           </div>
         )}
 
-        {error && (
-          <p className={styles.errorText}>Could not load today's word. Try refreshing.</p>
-        )}
+        {error && <p className={styles.errorText}>Could not load today's word. Try refreshing.</p>}
 
         {data && data[0] && <WordCard entry={data[0]} />}
       </motion.section>

@@ -101,9 +101,7 @@ const CURATED_WORDS = [
 
 /** Days since epoch for the local calendar date, so the word changes at local midnight. */
 function localDayNumber(date = new Date()): number {
-  return Math.floor(
-    Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000,
-  );
+  return Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000);
 }
 
 /** Small seeded PRNG (mulberry32) so discovery words are stable for the day. */

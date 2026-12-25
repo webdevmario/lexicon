@@ -145,9 +145,7 @@ export const useWordStore = create<WordStore>()(
         const exportPayload = {
           version: 2,
           exportedAt: new Date().toISOString(),
-          words: state.order
-            .map((w) => state.words[w])
-            .filter((w): w is SavedWord => !!w),
+          words: state.order.map((w) => state.words[w]).filter((w): w is SavedWord => !!w),
           lists: useListStore.getState().lists,
         };
         return JSON.stringify(exportPayload, null, 2);
@@ -157,9 +155,7 @@ export const useWordStore = create<WordStore>()(
         const parsed = JSON.parse(json);
 
         // Support both formats: { words: [...] } and raw array
-        const incoming: SavedWord[] = Array.isArray(parsed)
-          ? parsed
-          : (parsed?.words ?? []);
+        const incoming: SavedWord[] = Array.isArray(parsed) ? parsed : (parsed?.words ?? []);
 
         if (!Array.isArray(incoming)) {
           throw new Error("Invalid import format.");
@@ -173,8 +169,7 @@ export const useWordStore = create<WordStore>()(
         const newOrder = [...get().order];
 
         for (const entry of incoming) {
-          const word =
-            typeof entry?.word === "string" ? entry.word.trim().toLowerCase() : "";
+          const word = typeof entry?.word === "string" ? entry.word.trim().toLowerCase() : "";
           if (!word) {
             skipped++;
             continue;

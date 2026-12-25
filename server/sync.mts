@@ -55,9 +55,9 @@ export function openSync(dataDir = defaultDataDir()) {
     }
   });
 
-  const { value: epoch } = db
-    .prepare("SELECT value FROM meta WHERE key = 'epoch'")
-    .get() as { value: string };
+  const { value: epoch } = db.prepare("SELECT value FROM meta WHERE key = 'epoch'").get() as {
+    value: string;
+  };
   const maxRev = db.prepare("SELECT coalesce(max(rev), 0) AS rev FROM docs");
   const getDoc = db.prepare("SELECT value FROM docs WHERE key = ?");
   const putDoc = db.prepare(

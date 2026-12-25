@@ -8,12 +8,7 @@ interface EmptyStateProps {
   action?: ReactNode;
 }
 
-export default function EmptyState({
-  icon,
-  title,
-  description,
-  action,
-}: EmptyStateProps) {
+export default function EmptyState({ icon, title, description, action }: EmptyStateProps) {
   return (
     <div className={styles.container}>
       <div className={styles.iconWrap}>{icon}</div>

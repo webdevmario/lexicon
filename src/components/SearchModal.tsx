@@ -11,11 +11,7 @@ interface SearchModalProps {
   initialWord?: string;
 }
 
-export default function SearchModal({
-  isOpen,
-  onClose,
-  initialWord = "",
-}: SearchModalProps) {
+export default function SearchModal({ isOpen, onClose, initialWord = "" }: SearchModalProps) {
   // Close on Escape
   useEffect(() => {
     if (!isOpen) return;
@@ -64,13 +60,7 @@ export default function SearchModal({
 }
 
 /** Search input + results. Keyed by initialWord, so state resets each time it opens. */
-function SearchPanel({
-  initialWord,
-  onClose,
-}: {
-  initialWord: string;
-  onClose: () => void;
-}) {
+function SearchPanel({ initialWord, onClose }: { initialWord: string; onClose: () => void }) {
   const [query, setQuery] = useState(initialWord);
   const [activeWord, setActiveWord] = useState(initialWord);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -122,12 +112,7 @@ function SearchPanel({
         >
           <X size={16} strokeWidth={2} />
         </button>
-        <button
-          type="button"
-          className={styles.closeBtn}
-          onClick={onClose}
-          aria-label="Close search"
-        >
+        <button type="button" className={styles.closeBtn} onClick={onClose} aria-label="Close search">
           <span className={styles.closeBtnLabel}>esc</span>
           <span className={styles.closeBtnLabelTouch}>Cancel</span>
         </button>
@@ -155,8 +140,7 @@ function SearchPanel({
           </div>
         )}
 
-        {data &&
-          data.map((entry, i) => <WordCard key={`${entry.word}-${i}`} entry={entry} />)}
+        {data && data.map((entry, i) => <WordCard key={`${entry.word}-${i}`} entry={entry} />)}
       </div>
     </>
   );

@@ -1,14 +1,6 @@
 import { useListStore } from "@/stores/listStore";
 import { useWordStore } from "@/stores/wordStore";
-import {
-  apply,
-  diff,
-  fromDocs,
-  mergeFirst,
-  toDocs,
-  type Change,
-  type Docs,
-} from "@/lib/syncDocs";
+import { apply, diff, fromDocs, mergeFirst, toDocs, type Change, type Docs } from "@/lib/syncDocs";
 
 /**
  * Keeps this device's words and lists matched with the central database (server/sync.mts).
@@ -29,9 +21,7 @@ interface SyncState {
   base: Docs;
 }
 
-type Reply =
-  | { reset: true }
-  | { reset?: false; epoch: string; rev: number; changes: Change[] };
+type Reply = { reset: true } | { reset?: false; epoch: string; rev: number; changes: Change[] };
 
 const FRESH: SyncState = { epoch: null, rev: 0, base: new Map() };
 

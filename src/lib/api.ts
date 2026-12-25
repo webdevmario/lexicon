@@ -51,9 +51,7 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function request(word: string): Promise<Response> {
   for (let attempt = 0; ; attempt++) {
-    const response = await withSlot(() =>
-      fetch(`${API_BASE}/${encodeURIComponent(word)}`),
-    );
+    const response = await withSlot(() => fetch(`${API_BASE}/${encodeURIComponent(word)}`));
     if (response.status !== 429 || attempt >= 4) return response;
     const retryAfter = Number(response.headers.get("Retry-After"));
     await sleep(retryAfter > 0 ? retryAfter * 1000 : 1500 * 2 ** attempt);

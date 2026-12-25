@@ -1,14 +1,7 @@
 import { useState, useCallback, useMemo } from "react";
 import { useQueries } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import {
-  GraduationCap,
-  CheckCircle2,
-  XCircle,
-  RotateCcw,
-  ArrowRight,
-  Heart,
-} from "lucide-react";
+import { GraduationCap, CheckCircle2, XCircle, RotateCcw, ArrowRight, Heart } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useWordStore } from "@/stores/wordStore";
 import { wordQueryOptions } from "@/hooks/useWordLookup";
@@ -137,9 +130,7 @@ export default function PracticePage() {
     <div className={styles.page}>
       <header className={styles.header}>
         <h2 className={styles.title}>Practice</h2>
-        <p className={styles.subtitle}>
-          Test your knowledge of saved words. Mastery updates automatically.
-        </p>
+        <p className={styles.subtitle}>Test your knowledge of saved words. Mastery updates automatically.</p>
       </header>
 
       <AnimatePresence mode="wait">
@@ -172,8 +163,8 @@ export default function PracticePage() {
             </div>
             <h3 className={styles.readyTitle}>{totalQuestions} Questions Ready</h3>
             <p className={styles.readyDesc}>
-              Questions are generated from your {savedWords.length} saved words, weighted
-              toward words you're still learning.
+              Questions are generated from your {savedWords.length} saved words, weighted toward words you're
+              still learning.
             </p>
             <button className={styles.startBtn} onClick={startQuiz}>
               Start Quiz
@@ -218,10 +209,7 @@ export default function PracticePage() {
                 if (selectedAnswer) {
                   if (option === currentQ.correctAnswer) {
                     optionClass += ` ${styles.correct}`;
-                  } else if (
-                    option === selectedAnswer &&
-                    option !== currentQ.correctAnswer
-                  ) {
+                  } else if (option === selectedAnswer && option !== currentQ.correctAnswer) {
                     optionClass += ` ${styles.incorrect}`;
                   } else {
                     optionClass += ` ${styles.dimmed}`;
@@ -239,11 +227,9 @@ export default function PracticePage() {
                     {selectedAnswer && option === currentQ.correctAnswer && (
                       <CheckCircle2 size={18} className={styles.optionIcon} />
                     )}
-                    {selectedAnswer &&
-                      option === selectedAnswer &&
-                      option !== currentQ.correctAnswer && (
-                        <XCircle size={18} className={styles.optionIcon} />
-                      )}
+                    {selectedAnswer && option === selectedAnswer && option !== currentQ.correctAnswer && (
+                      <XCircle size={18} className={styles.optionIcon} />
+                    )}
                   </button>
                 );
               })}
@@ -258,9 +244,7 @@ export default function PracticePage() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.25 }}
                 >
-                  <span
-                    className={isCorrect ? styles.feedbackCorrect : styles.feedbackWrong}
-                  >
+                  <span className={isCorrect ? styles.feedbackCorrect : styles.feedbackWrong}>
                     {isCorrect ? "Correct!" : "Not quite."}
                   </span>
                   <button className={styles.nextBtn} onClick={nextQuestion}>
@@ -283,8 +267,7 @@ export default function PracticePage() {
             exit={{ opacity: 0 }}
           >
             <p className={styles.stateText}>
-              Couldn't build a quiz from your saved words right now. Some definitions may
-              not have loaded.
+              Couldn't build a quiz from your saved words right now. Some definitions may not have loaded.
             </p>
             <button className={styles.startBtn} onClick={buildQuiz}>
               <RotateCcw size={16} />
@@ -314,9 +297,7 @@ export default function PracticePage() {
                   ? "Nice work!"
                   : "Keep practicing!"}
             </h3>
-            <p className={styles.readyDesc}>
-              Your mastery levels have been updated based on your answers.
-            </p>
+            <p className={styles.readyDesc}>Your mastery levels have been updated based on your answers.</p>
             <div className={styles.completeActions}>
               <button className={styles.startBtn} onClick={buildQuiz}>
                 <RotateCcw size={16} />

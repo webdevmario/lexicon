@@ -82,8 +82,7 @@ function ListDetail({ list, onBack }: { list: WordList; onBack: () => void }) {
   };
 
   const handleDelete = () => {
-    if (!window.confirm(`Delete the list "${list.name}"? Saved words stay saved.`))
-      return;
+    if (!window.confirm(`Delete the list "${list.name}"? Saved words stay saved.`)) return;
     onBack();
     deleteList(list.id);
   };
@@ -242,10 +241,7 @@ export default function SavedPage() {
       <div className={styles.page}>
         <header className={styles.header}>
           <h2 className={styles.title}>Saved</h2>
-          <button
-            className={styles.toolBtn}
-            onClick={() => fileInputRef.current?.click()}
-          >
+          <button className={styles.toolBtn} onClick={() => fileInputRef.current?.click()}>
             <Upload size={14} strokeWidth={2} />
             Import
           </button>
@@ -290,11 +286,7 @@ export default function SavedPage() {
           )}
           <div className={styles.listGrid}>
             {lists.map((list) => (
-              <ListCard
-                key={list.id}
-                list={list}
-                onOpen={() => setActiveListId(list.id)}
-              />
+              <ListCard key={list.id} list={list} onOpen={() => setActiveListId(list.id)} />
             ))}
           </div>
         </section>
@@ -323,10 +315,7 @@ export default function SavedPage() {
           </span>
         </div>
         <div className={styles.headerRight}>
-          <button
-            className={styles.toolBtn}
-            onClick={() => fileInputRef.current?.click()}
-          >
+          <button className={styles.toolBtn} onClick={() => fileInputRef.current?.click()}>
             <Upload size={14} strokeWidth={2} />
             Import
           </button>
@@ -410,11 +399,7 @@ export default function SavedPage() {
         <div className={styles.wordList}>
           <AnimatePresence mode="popLayout">
             {sorted.map((sw) => (
-              <WordRow
-                key={sw.word}
-                word={sw.word}
-                onOpen={() => setModalWord(sw.word)}
-              />
+              <WordRow key={sw.word} word={sw.word} onOpen={() => setModalWord(sw.word)} />
             ))}
           </AnimatePresence>
         </div>

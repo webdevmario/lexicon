@@ -50,11 +50,7 @@ export interface QuizAttempt {
 }
 
 /** Types of quiz questions */
-export type QuizQuestionType =
-  | "definition-match"
-  | "fill-blank"
-  | "synonym-pick"
-  | "reverse-lookup";
+export type QuizQuestionType = "definition-match" | "fill-blank" | "synonym-pick" | "reverse-lookup";
 
 /** A quiz question presented to the user */
 export interface QuizQuestion {

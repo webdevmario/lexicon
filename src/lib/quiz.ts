@@ -23,10 +23,7 @@ function escapeRegExp(text: string): string {
  * Generates a definition-match question:
  * "Which word means [definition]?" with 4 choices.
  */
-function makeDefinitionMatch(
-  target: WordEntry,
-  distractorWords: string[],
-): QuizQuestion | null {
+function makeDefinitionMatch(target: WordEntry, distractorWords: string[]): QuizQuestion | null {
   const firstDef = target.meanings[0]?.definitions[0]?.definition;
   if (!firstDef) return null;
 
@@ -47,10 +44,7 @@ function makeDefinitionMatch(
  * Generates a reverse-lookup question:
  * "What is the definition of [word]?" with 4 definition choices.
  */
-function makeReverseLookup(
-  target: WordEntry,
-  distractorEntries: WordEntry[],
-): QuizQuestion | null {
+function makeReverseLookup(target: WordEntry, distractorEntries: WordEntry[]): QuizQuestion | null {
   const correctDef = target.meanings[0]?.definitions[0]?.definition;
   if (!correctDef) return null;
 
@@ -159,18 +153,12 @@ export function generateQuiz(
     const distractorWords = allWords.filter((w) => w !== target.word);
     if (distractorWords.length < 3) break;
 
-    const questionTypes: QuizQuestionType[] = [
-      "definition-match",
-      "reverse-lookup",
-      "synonym-pick",
-    ];
+    const questionTypes: QuizQuestionType[] = ["definition-match", "reverse-lookup", "synonym-pick"];
     const type = pick(questionTypes);
 
     let question: QuizQuestion | null = null;
 
-    const distractorEntries = distractorWords
-      .map((w) => entries.get(w))
-      .filter((e): e is WordEntry => !!e);
+    const distractorEntries = distractorWords.map((w) => entries.get(w)).filter((e): e is WordEntry => !!e);
 
     switch (type) {
       case "definition-match":

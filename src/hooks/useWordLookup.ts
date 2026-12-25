@@ -9,8 +9,7 @@ export function wordQueryOptions(word: string | undefined) {
     queryFn: () => fetchWord(word!),
     enabled: !!word && word.trim().length > 0,
     staleTime: Infinity,
-    retry: (count: number, error: Error) =>
-      !(error instanceof WordNotFoundError) && count < 1,
+    retry: (count: number, error: Error) => !(error instanceof WordNotFoundError) && count < 1,
   };
 }
 

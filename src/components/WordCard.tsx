@@ -57,9 +57,7 @@ export default function WordCard({ entry, compact = false }: WordCardProps) {
     >
       {/* Word heading */}
       <header className={styles.header}>
-        <h1 className={compact ? styles.wordCompact : styles.word}>
-          {entry.word}
-        </h1>
+        <h1 className={compact ? styles.wordCompact : styles.word}>{entry.word}</h1>
         {phonetic && <span className={styles.phonetic}>{phonetic}</span>}
       </header>
 
@@ -80,11 +78,7 @@ export default function WordCard({ entry, compact = false }: WordCardProps) {
           onClick={handleHeart}
           aria-label={saved ? "Remove from saved" : "Save word"}
         >
-          <Heart
-            size={15}
-            strokeWidth={2}
-            fill={saved ? "currentColor" : "none"}
-          />
+          <Heart size={15} strokeWidth={2} fill={saved ? "currentColor" : "none"} />
           <span>{saved ? "Saved" : "Save"}</span>
         </button>
         <div className={styles.listMenuWrap} ref={menuRef}>
@@ -94,7 +88,11 @@ export default function WordCard({ entry, compact = false }: WordCardProps) {
             aria-label="Add to list"
           >
             <ListPlus size={15} strokeWidth={2} />
-            <span>{wordListCount > 0 ? `In ${wordListCount} list${wordListCount !== 1 ? "s" : ""}` : "Add to List"}</span>
+            <span>
+              {wordListCount > 0
+                ? `In ${wordListCount} list${wordListCount !== 1 ? "s" : ""}`
+                : "Add to List"}
+            </span>
           </button>
           {showListMenu && (
             <div className={styles.listMenu}>
@@ -134,15 +132,9 @@ export default function WordCard({ entry, compact = false }: WordCardProps) {
 
             <ol className={styles.defList}>
               {meaning.definitions.slice(0, compact ? 2 : 5).map((def, j) => (
-                <li
-                  key={j}
-                  className={styles.defItem}
-                  style={{ animationDelay: `${(i * 3 + j) * 50}ms` }}
-                >
+                <li key={j} className={styles.defItem} style={{ animationDelay: `${(i * 3 + j) * 50}ms` }}>
                   <p className={styles.defText}>{def.definition}</p>
-                  {def.example && !compact && (
-                    <p className={styles.example}>"{def.example}"</p>
-                  )}
+                  {def.example && !compact && <p className={styles.example}>"{def.example}"</p>}
                 </li>
               ))}
             </ol>

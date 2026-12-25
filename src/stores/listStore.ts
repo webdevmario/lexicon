@@ -74,9 +74,7 @@ export const useListStore = create<ListStore>()(
         const lower = word.toLowerCase();
         set((state) => ({
           lists: state.lists.map((l) =>
-            l.id === listId && !l.words.includes(lower)
-              ? { ...l, words: [...l.words, lower] }
-              : l,
+            l.id === listId && !l.words.includes(lower) ? { ...l, words: [...l.words, lower] } : l,
           ),
         }));
       },
@@ -99,8 +97,7 @@ export const useListStore = create<ListStore>()(
         let added = 0;
         const lists = [...get().lists];
         for (const list of incoming) {
-          if (!list || typeof list.name !== "string" || !Array.isArray(list.words))
-            continue;
+          if (!list || typeof list.name !== "string" || !Array.isArray(list.words)) continue;
           const words = list.words
             .filter((w): w is string => typeof w === "string")
             .map((w) => w.toLowerCase());
