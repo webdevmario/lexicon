@@ -110,4 +110,4 @@ Proposed improvements, waiting on Mario to pick (none built yet):
 5. **Saved view.** CLAUDE.md says saved cards show just the word, but rows show the first definition. Decide which one Mario wants.
 
 Code standards are done ([PR #6](https://github.com/webdevmario/lexicon/pull/6), 2026-12-24): formatting, lint, checks on GitHub,
-clear messages when something fails, and tests for the page and sync. Dependency upgrades come later.
+clear messages when something fails, and tests for the page and sync. Dependencies are up to date (2026-12-24).
