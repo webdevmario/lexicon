@@ -2,3 +2,4 @@
 *.md
 dist
 pnpm-lock.yaml
+.claude
