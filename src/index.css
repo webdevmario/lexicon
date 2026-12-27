@@ -11,21 +11,28 @@
   --bg-elevated: #282436;
 
   /* Text */
-  --text-primary: #eae8f0;
-  --text-secondary: #c4c0d0;
-  --text-tertiary: #918da3;
-  --text-muted: #635f74;
+  --text-primary: #f5f1fa;
+  --text-secondary: #d3cedf;
+  --text-tertiary: #b6afc6;
+  --text-muted: #a49db6;
 
   /* Accent — soft violet */
-  --accent: #a78bfa;
+  --accent: #bca5ff;
   --accent-soft: rgba(167, 139, 250, 0.1);
   --accent-hover: #c4b5fd;
   --accent-strong: #7c3aed;
 
   /* Borders */
   --border-light: #2a2637;
-  --border-medium: #3d3752;
-  --border-focus: #635f74;
+  --border-medium: #49415e;
+  --border-focus: #837b99;
+
+  --page-glow: #332945;
+  --ink: #c4b5df;
+  --error: #ffb4b4;
+  --error-soft: rgba(239, 68, 68, 0.1);
+  --success: #86eac2;
+  --success-soft: rgba(52, 211, 153, 0.1);
 
   /* Shadows */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
@@ -38,9 +45,20 @@
   --font-body: "General Sans", -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", monospace;
 
+  --tiny: 0.875rem;
+  --small: 1rem;
+  --body: 1.125rem;
+  --heading: 1.5rem;
+  --page-title: 2.5rem;
+  --tracking: 0.12em;
+  --target: 48px;
+
   /* Spacing */
   --space-xs: 4px;
   --space-sm: 8px;
+  --space-12: 12px;
+  --space-20: 20px;
+  --space-40: 40px;
   --space-md: 16px;
   --space-lg: 24px;
   --space-xl: 32px;
@@ -48,6 +66,7 @@
   --space-3xl: 64px;
 
   /* Radii */
+  --radius-full: 9999px;
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
@@ -124,9 +143,49 @@ h3 {
   background: var(--text-muted);
 }
 
-*:focus {
-  outline: none;
+html {
+  scrollbar-gutter: stable;
 }
+
+button,
+input,
+select {
+  min-height: var(--target);
+  min-width: 0;
+}
+
+button {
+  min-width: var(--target);
+}
+
+button:active:enabled {
+  filter: brightness(1.15);
+}
+
+:root :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  :root {
+    --page-title: 2rem;
+  }
+  html {
+    scroll-padding-block: calc(var(--space-3xl) + var(--space-md));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
 input,
 button,
 textarea,

@@ -57,6 +57,39 @@ it("looks a word up, saves it and puts it in a list", async () => {
   expect(await button(/ember\s*What ember means/)).toBeTruthy();
 });
 
+it("shuffles Explore without changing the daily word and opens a suggestion", async () => {
+  await open();
+  const daily = await screen.findByRole("article");
+  const explore = within(screen.getByRole("region", { name: "Explore" }));
+  const shuffle = explore.getByRole("button", { name: "Shuffle" });
+  const words = () => explore.getAllByRole("button").filter((b) => b !== shuffle);
+  const first = words().map((b) => b.textContent);
+  expect(first).toHaveLength(6);
+  await user.click(shuffle);
+  const next = words();
+  expect(new Set([...first, ...next.map((b) => b.textContent)]).size).toBe(12);
+  expect(screen.getByRole("article")).toBe(daily);
+  await user.click(next[0]!);
+  const dialog = await screen.findByRole("dialog");
+  await within(dialog).findByText(`What ${next[0]!.textContent} means`);
+});
+
+it("dismisses the list picker before search and returns focus to the trigger", async () => {
+  await open("/saved");
+  const trigger = await button("Look up a word");
+  await user.click(trigger);
+  expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Word" }));
+  await user.keyboard("ember{Enter}");
+  const list = await button("Add to list");
+  await user.click(list);
+  await user.tab();
+  await user.keyboard("{Escape}");
+  expect(document.activeElement).toBe(list);
+  expect(screen.getByRole("dialog")).toBeTruthy();
+  await user.keyboard("{Escape}");
+  await waitFor(() => expect(document.activeElement).toBe(trigger));
+});
+
 it("says why a look-up didn't work", async () => {
   await open("/search?q=zzz");
   expect((await screen.findByRole("alert")).textContent).toBe('No definitions found for "zzz".');

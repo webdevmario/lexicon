@@ -1,8 +1,9 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useCallback, useRef } from "react";
 import { Search, X, AlertCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useWordLookup } from "@/hooks/useWordLookup";
 import WordCard from "@/components/WordCard";
+import { useDialog } from "@/hooks/useDialog";
 import styles from "./SearchModal.module.css";
 
 interface SearchModalProps {
@@ -12,25 +13,7 @@ interface SearchModalProps {
 }
 
 export default function SearchModal({ isOpen, onClose, initialWord = "" }: SearchModalProps) {
-  // Close on Escape
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", handleKey);
-    return () => document.removeEventListener("keydown", handleKey);
-  }, [isOpen, onClose]);
-
-  // Lock body scroll
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    }
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [isOpen]);
+  const panel = useDialog(isOpen, onClose);
 
   return (
     <AnimatePresence>
@@ -45,6 +28,7 @@ export default function SearchModal({ isOpen, onClose, initialWord = "" }: Searc
         >
           <motion.div
             className={styles.panel}
+            ref={panel}
             role="dialog"
             aria-modal="true"
             aria-label="Look up a word"
@@ -67,15 +51,17 @@ function SearchPanel({ initialWord, onClose }: { initialWord: string; onClose: (
   const [query, setQuery] = useState(initialWord);
   const [activeWord, setActiveWord] = useState(initialWord);
   const inputRef = useRef<HTMLInputElement>(null);
-  const { data, isLoading, error } = useWordLookup(activeWord);
+  const { data, isLoading, error, refetch } = useWordLookup(activeWord);
 
   const handleSubmit = useCallback(
     (e: React.FormEvent) => {
       e.preventDefault();
       const trimmed = query.trim();
-      if (trimmed) setActiveWord(trimmed);
+      if (!trimmed) inputRef.current?.focus();
+      else if (trimmed === activeWord && error) void refetch();
+      else setActiveWord(trimmed);
     },
-    [query],
+    [query, activeWord, error, refetch],
   );
 
   const handleClear = useCallback(() => {
@@ -84,50 +70,42 @@ function SearchPanel({ initialWord, onClose }: { initialWord: string; onClose: (
     inputRef.current?.focus();
   }, []);
 
-  // Focus the input once the panel has animated in
-  useEffect(() => {
-    const t = setTimeout(() => inputRef.current?.focus(), 50);
-    return () => clearTimeout(t);
-  }, []);
-
   return (
     <>
       {/* Search input area */}
       <form className={styles.searchBar} onSubmit={handleSubmit}>
-        <Search size={20} strokeWidth={2} className={styles.searchIcon} />
+        <button className={styles.searchIcon} type="submit" aria-label="Search">
+          <Search size={20} />
+        </button>
         <input
           ref={inputRef}
           type="text"
+          enterKeyHint="search"
           className={styles.input}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Look up any word…"
+          placeholder="Look up a word…"
           aria-label="Word"
           spellCheck={false}
           autoComplete="off"
           autoCapitalize="off"
         />
-        <button
-          type="button"
-          className={`${styles.clearBtn} ${query ? styles.clearBtnVisible : ""}`}
-          onClick={handleClear}
-          aria-label="Clear"
-          tabIndex={query ? 0 : -1}
-        >
-          <X size={16} strokeWidth={2} />
-        </button>
+        {query && (
+          <button type="button" className={styles.clearBtn} onClick={handleClear} aria-label="Clear">
+            <X size={18} />
+          </button>
+        )}
         <button type="button" className={styles.closeBtn} onClick={onClose} aria-label="Close search">
-          <span className={styles.closeBtnLabel}>esc</span>
+          <span className={styles.closeBtnLabel}>Esc</span>
           <span className={styles.closeBtnLabelTouch}>Cancel</span>
         </button>
       </form>
 
       {/* Results */}
-      <div className={styles.results}>
+      <div key={activeWord} className={styles.results}>
         {!activeWord && !isLoading && (
           <div className={styles.hint}>
-            <span className={styles.hintText}>Type a word and press Enter</span>
-            <kbd className={styles.kbd}>&#9166;</kbd>
+            <span className={styles.hintText}>Press Enter or tap the search icon.</span>
           </div>
         )}
 

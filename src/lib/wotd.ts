@@ -100,7 +100,7 @@ const CURATED_WORDS = [
 ] as const;
 
 /** Days since epoch for the local calendar date, so the word changes at local midnight. */
-function localDayNumber(date = new Date()): number {
+function localDayNumber(date: Date): number {
   return Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000);
 }
 
@@ -119,23 +119,24 @@ function seededRandom(seed: number) {
  * Returns a deterministic "word of the day" based on the local date.
  * Same word for everyone on the same calendar day.
  */
-export function getWordOfTheDay(): string {
-  return CURATED_WORDS[localDayNumber() % CURATED_WORDS.length]!;
+export function getWordOfTheDay(date = new Date()): string {
+  return CURATED_WORDS[localDayNumber(date) % CURATED_WORDS.length]!;
 }
 
 /**
  * Returns a small batch of discovery words (excludes today's WOTD),
  * stable for the day.
  */
-export function getDiscoveryWords(count = 4): string[] {
-  const today = getWordOfTheDay();
-  const random = seededRandom(localDayNumber());
+export function getDiscoveryWords(count = 4, offset = 0, date = new Date()): string[] {
+  const today = getWordOfTheDay(date);
+  const random = seededRandom(localDayNumber(date));
   const pool: string[] = CURATED_WORDS.filter((w) => w !== today);
 
-  // Partial Fisher-Yates: the first `count` slots end up a random sample
-  for (let i = 0; i < Math.min(count, pool.length); i++) {
+  // Walk one daily shuffle so each suggestion appears once before the deck repeats.
+  for (let i = 0; i < pool.length; i++) {
     const j = i + Math.floor(random() * (pool.length - i));
     [pool[i], pool[j]] = [pool[j]!, pool[i]!];
   }
-  return pool.slice(0, count);
+  const start = offset % pool.length;
+  return pool.slice(start).concat(pool.slice(0, start)).slice(0, count);
 }

@@ -86,12 +86,12 @@ function ListDetail({ list, onBack }: { list: WordList; onBack: () => void }) {
             />
           ) : (
             // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- a shortcut for the pencil button
-            <h2 className={styles.title} onDoubleClick={startEditing}>
+            <h1 className={styles.title} onDoubleClick={startEditing}>
               {list.name}
               <button className={styles.renameBtn} onClick={startEditing} aria-label="Rename list">
                 <Pencil size={14} strokeWidth={2} />
               </button>
-            </h2>
+            </h1>
           )}
           <span className={styles.count}>
             {list.words.length} word{list.words.length !== 1 ? "s" : ""}
@@ -189,7 +189,7 @@ export default function SavedPage() {
     return (
       <div className={styles.page}>
         <header className={styles.header}>
-          <h2 className={styles.title}>Saved</h2>
+          <h1 className={styles.title}>Saved</h1>
           <ImportButton onFile={(file) => void handleImport(file)} />
         </header>
         {importMsg && (
@@ -203,10 +203,10 @@ export default function SavedPage() {
         <EmptyState
           icon={<Heart size={28} />}
           title="No saved words yet"
-          description="Heart any word while browsing, or import a collection."
+          description="Choose Save on a word to keep it here."
           action={
             <button className={styles.ctaBtn} onClick={() => openSearch()}>
-              Start looking up words
+              Find a word
             </button>
           }
         />
@@ -218,7 +218,7 @@ export default function SavedPage() {
     <div className={styles.page}>
       <header className={styles.header}>
         <div className={styles.headerLeft}>
-          <h2 className={styles.title}>Saved</h2>
+          <h1 className={styles.title}>Saved</h1>
           <span className={styles.count}>
             {savedWords.length} word{savedWords.length !== 1 ? "s" : ""}
           </span>
@@ -243,7 +243,7 @@ export default function SavedPage() {
       {/* All saved words */}
       <section>
         <div className={styles.allWordsHeader}>
-          <h3 className={styles.listsSectionTitle}>All Words</h3>
+          <h2 className={styles.listsSectionTitle}>All words</h2>
           {savedWords.length > 10 && (
             <div className={styles.filterBar}>
               <Search size={14} strokeWidth={2} className={styles.filterIcon} />
@@ -255,14 +255,11 @@ export default function SavedPage() {
                 aria-label="Filter words"
                 className={styles.filterInput}
               />
-              <button
-                className={`${styles.filterClear} ${search ? styles.filterClearVisible : ""}`}
-                onClick={() => setSearch("")}
-                aria-label="Clear"
-                tabIndex={search ? 0 : -1}
-              >
-                <X size={12} strokeWidth={2.5} />
-              </button>
+              {search && (
+                <button className={styles.filterClear} onClick={() => setSearch("")} aria-label="Clear">
+                  <X size={16} />
+                </button>
+              )}
             </div>
           )}
         </div>

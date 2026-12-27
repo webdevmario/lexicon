@@ -1,4 +1,4 @@
-import { useEffect, useCallback } from "react";
+import { useDialog } from "@/hooks/useDialog";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 import styles from "./WordModal.module.css";
@@ -12,24 +12,7 @@ interface WordModalProps {
 }
 
 export default function WordModal({ isOpen, onClose, label, children }: WordModalProps) {
-  // Close on Escape
-  const handleKeyDown = useCallback(
-    (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    },
-    [onClose],
-  );
-
-  useEffect(() => {
-    if (isOpen) {
-      document.addEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "hidden";
-    }
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "";
-    };
-  }, [isOpen, handleKeyDown]);
+  const panel = useDialog(isOpen, onClose);
 
   return (
     <AnimatePresence>
@@ -44,6 +27,7 @@ export default function WordModal({ isOpen, onClose, label, children }: WordModa
         >
           <motion.div
             className={styles.modal}
+            ref={panel}
             role="dialog"
             aria-modal="true"
             aria-label={label}

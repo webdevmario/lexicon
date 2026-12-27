@@ -1,7 +1,7 @@
 import { useState, useCallback, useMemo } from "react";
 import { useQueries } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { GraduationCap, CheckCircle2, XCircle, RotateCcw, ArrowRight, Heart } from "lucide-react";
+import { GraduationCap, CheckCircle2, XCircle, RotateCcw, ArrowRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useWordStore } from "@/stores/wordStore";
 import { wordQueryOptions } from "@/hooks/useWordLookup";
@@ -27,6 +27,16 @@ function combineEntries(results: QueryResult[]) {
 const ENOUGH_ENTRIES = 12;
 
 type QuizState = "loading" | "ready" | "question" | "result" | "complete" | "unavailable";
+
+function quizRequirement(count: number) {
+  if (!count) return "Your quiz uses words you save as you read.";
+  return `Save ${4 - count} more ${count === 3 ? "word" : "words"} to start a quiz.`;
+}
+
+function scoreMessage(score: number, total: number) {
+  if (score === total) return "Perfect!";
+  return score >= total * 0.6 ? "Nice work!" : "Keep practicing!";
+}
 
 export default function PracticePage() {
   const openSearch = useSearchStore((s) => s.open);
@@ -110,12 +120,12 @@ export default function PracticePage() {
     return (
       <div className={styles.page}>
         <header className={styles.header}>
-          <h2 className={styles.title}>Practice</h2>
+          <h1 className={styles.title}>Practice</h1>
         </header>
         <EmptyState
-          icon={<Heart size={28} />}
+          icon={<GraduationCap size={28} />}
           title="Save at least 4 words"
-          description="You need at least 4 saved words to start a practice quiz. Keep exploring and saving words you like."
+          description={quizRequirement(savedWords.length)}
           action={
             <button className={styles.ctaBtn} onClick={() => openSearch()}>
               Find words to save
@@ -129,8 +139,7 @@ export default function PracticePage() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <h2 className={styles.title}>Practice</h2>
-        <p className={styles.subtitle}>Test your knowledge of saved words. Mastery updates automatically.</p>
+        <h1 className={styles.title}>Practice</h1>
       </header>
 
       <AnimatePresence mode="wait">
@@ -161,10 +170,9 @@ export default function PracticePage() {
             <div className={styles.readyIcon}>
               <GraduationCap size={32} strokeWidth={1.5} />
             </div>
-            <h3 className={styles.readyTitle}>{totalQuestions} Questions Ready</h3>
+            <h2 className={styles.readyTitle}>{totalQuestions} questions ready</h2>
             <p className={styles.readyDesc}>
-              Questions are generated from your {savedWords.length} saved words, weighted toward words you're
-              still learning.
+              Your quiz draws from {savedWords.length} saved words and favors words you’re still learning.
             </p>
             <button className={styles.startBtn} onClick={startQuiz}>
               Start Quiz
@@ -290,13 +298,7 @@ export default function PracticePage() {
               <span className={styles.scoreNumber}>{score}</span>
               <span className={styles.scoreTotal}>/ {totalQuestions}</span>
             </div>
-            <h3 className={styles.readyTitle}>
-              {score === totalQuestions
-                ? "Perfect!"
-                : score >= totalQuestions * 0.6
-                  ? "Nice work!"
-                  : "Keep practicing!"}
-            </h3>
+            <h2 className={styles.readyTitle}>{scoreMessage(score, totalQuestions)}</h2>
             <p className={styles.readyDesc}>Your mastery levels have been updated based on your answers.</p>
             <div className={styles.completeActions}>
               <button className={styles.startBtn} onClick={buildQuiz}>
