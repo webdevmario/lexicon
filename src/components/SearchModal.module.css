@@ -31,13 +31,19 @@
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  padding: var(--space-md) var(--space-lg);
+  padding: var(--space-sm) var(--space-md) var(--space-sm) var(--space-sm);
   border-bottom: 1px solid var(--border-light);
   flex-shrink: 0;
 }
 
 .searchIcon {
-  color: var(--text-muted);
+  color: var(--text-tertiary);
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: var(--radius-md);
   flex-shrink: 0;
   transition: color var(--duration-fast) var(--ease-out);
 }
@@ -52,11 +58,21 @@
   outline: none;
   background: transparent;
   font-family: var(--font-body);
-  font-size: 1.1rem;
+  font-size: var(--body);
   font-weight: 500;
   color: var(--text-primary);
   padding: 0;
   line-height: 1.4;
+}
+
+.searchIcon:hover {
+  background: var(--bg-elevated);
+}
+:root .input:focus-visible {
+  outline: none;
+}
+.searchBar:focus-within {
+  border-color: var(--accent);
 }
 
 .input::placeholder {
@@ -68,25 +84,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: var(--target);
   border: none;
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
   flex-shrink: 0;
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    opacity var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out),
-    background var(--duration-fast) var(--ease-out);
-}
-
-.clearBtnVisible {
-  opacity: 1;
-  pointer-events: auto;
 }
 
 .clearBtn:hover {
@@ -117,26 +121,12 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-sm);
-  padding: var(--space-2xl) 0;
+  padding: var(--space-lg) 0;
 }
 
 .hintText {
-  font-size: 0.85rem;
+  font-size: var(--tiny);
   color: var(--text-muted);
-}
-
-.kbd {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  background: var(--bg-tertiary);
-  border: 1px solid var(--border-light);
-  border-radius: 4px;
-  padding: 2px 6px;
-  line-height: 1;
 }
 
 .loadingWrap {
@@ -165,8 +155,12 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-sm);
-  padding: var(--space-2xl) 0;
-  color: var(--text-muted);
+  padding: var(--space-md);
+  border: 1px solid var(--error);
+  background: var(--error-soft);
+  border-radius: var(--radius-md);
+  color: var(--error);
+  overflow-wrap: anywhere;
   font-size: 0.88rem;
 }
 
@@ -197,15 +191,14 @@
 
 .closeBtnLabel {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--tiny);
   font-weight: 600;
-  text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
 .closeBtnLabelTouch {
   display: none;
-  font-size: 0.82rem;
+  font-size: var(--tiny);
   font-weight: 600;
 }
 
@@ -220,7 +213,8 @@
   }
 
   .searchBar {
-    padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-md);
+    padding: var(--space-sm) var(--space-xs);
+    gap: var(--space-xs);
   }
 
   .results {

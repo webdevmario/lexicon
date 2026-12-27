@@ -166,6 +166,18 @@ describe("the word of the day", () => {
   beforeEach(() => void vi.useFakeTimers());
   afterEach(() => void vi.useRealTimers());
 
+  it("cycles through all Explore suggestions before repeating, even across a batch boundary", () => {
+    const date = new Date(2027, 2, 14, 12);
+    const deck = getDiscoveryWords(Infinity, 0, date);
+    expect(deck).not.toContain(getWordOfTheDay(date));
+    expect(new Set(deck).size).toBe(deck.length);
+    const suggestions = [];
+    for (let offset = 0; offset < deck.length + 6; offset += 6) {
+      suggestions.push(...getDiscoveryWords(6, offset, date));
+    }
+    expect(suggestions).toEqual([...deck, ...deck].slice(0, suggestions.length));
+  });
+
   it("stays all day, changes at midnight, and isn't repeated under Explore", () => {
     vi.setSystemTime(new Date(2027, 0, 5, 0, 1));
     const [morning, explore] = [getWordOfTheDay(), getDiscoveryWords(6)];

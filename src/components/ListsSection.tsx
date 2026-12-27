@@ -1,8 +1,15 @@
 import { useState } from "react";
-import { ChevronRight, Plus } from "lucide-react";
+import { ChevronRight, Plus, X, Heart, Star, Lightbulb, Bookmark } from "lucide-react";
 import { motion } from "framer-motion";
 import { useListStore, type WordList } from "@/stores/listStore";
 import styles from "@/pages/SavedPage.module.css";
+
+function ListIcon({ id }: { id: string }) {
+  if (id === "liked-words") return <Heart size={20} />;
+  if (id === "favorites") return <Star size={20} />;
+  if (id === "interesting-words") return <Lightbulb size={20} />;
+  return <Bookmark size={20} />;
+}
 
 function ListCard({ list, onOpen }: { list: WordList; onOpen: () => void }) {
   return (
@@ -13,6 +20,9 @@ function ListCard({ list, onOpen }: { list: WordList; onOpen: () => void }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
     >
+      <span className={styles.listIcon}>
+        <ListIcon id={list.id} />
+      </span>
       <div className={styles.listCardInfo}>
         <span className={styles.listCardName}>{list.name}</span>
         <span className={styles.listCardCount}>
@@ -45,9 +55,21 @@ export default function ListsSection({ onOpen }: { onOpen: (id: string) => void 
   return (
     <section className={styles.listsSection}>
       <div className={styles.listsSectionHeader}>
-        <h3 className={styles.listsSectionTitle}>Lists</h3>
-        <button className={styles.newListBtn} onClick={() => setShowNewList(true)} aria-label="New list">
-          <Plus size={14} strokeWidth={2.5} />
+        <h2 className={styles.listsSectionTitle}>Lists</h2>
+        <button
+          className={styles.newListBtn}
+          onClick={showNewList ? closeNewList : () => setShowNewList(true)}
+          aria-expanded={showNewList}
+        >
+          {showNewList ? (
+            <>
+              <X size={16} /> Cancel
+            </>
+          ) : (
+            <>
+              <Plus size={16} /> New list
+            </>
+          )}
         </button>
       </div>
       {showNewList && (

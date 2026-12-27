@@ -13,16 +13,19 @@
 
 .headerLeft {
   display: flex;
-  align-items: baseline;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-md);
 }
 
 .title {
-  font-size: 2rem;
+  font-size: var(--page-title);
+  overflow-wrap: anywhere;
 }
 
 .count {
-  font-size: 0.82rem;
+  font-size: var(--tiny);
   color: var(--text-muted);
 }
 
@@ -36,7 +39,7 @@
   align-items: center;
   gap: 6px;
   font-family: var(--font-body);
-  font-size: 0.78rem;
+  font-size: var(--tiny);
   font-weight: 600;
   padding: 6px 12px;
   border-radius: var(--radius-sm);
@@ -57,7 +60,7 @@
 }
 
 .importMsg {
-  font-size: 0.82rem;
+  font-size: var(--tiny);
   font-weight: 500;
   color: var(--accent);
   background: var(--accent-soft);
@@ -71,15 +74,22 @@
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  padding: 8px var(--space-md);
-  border: 1px solid var(--border-light);
+  padding-inline: var(--space-12);
+  border: 1px solid var(--border-focus);
   border-radius: var(--radius-md);
   max-width: 260px;
+  min-width: 0;
   transition: border-color var(--duration-fast) var(--ease-out);
 }
 
-.filterBar:focus-within {
-  border-color: var(--border-medium);
+.filterBar:has(.filterInput:focus-visible) {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+:root .filterInput:focus-visible {
+  outline: none;
 }
 
 .filterIcon {
@@ -88,12 +98,13 @@
 }
 
 .filterInput {
+  min-width: 0;
   flex: 1;
   border: none;
   outline: none;
   background: transparent;
   font-family: var(--font-body);
-  font-size: 0.85rem;
+  font-size: var(--small);
   color: var(--text-primary);
 }
 
@@ -105,22 +116,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
   border: none;
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
   flex-shrink: 0;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--duration-fast) var(--ease-out);
-}
-
-.filterClearVisible {
-  opacity: 1;
-  pointer-events: auto;
 }
 
 .filterClear:hover {
@@ -143,7 +144,7 @@
 
 .listsSectionTitle {
   font-family: var(--font-display);
-  font-size: 1.1rem;
+  font-size: var(--heading);
   color: var(--text-primary);
 }
 
@@ -151,12 +152,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  border: 1px solid var(--border-light);
+  gap: var(--space-xs);
+  border: none;
+  font: 600 var(--tiny) var(--font-body);
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--text-muted);
+  color: var(--accent);
   cursor: pointer;
   transition:
     color var(--duration-fast) var(--ease-out),
@@ -183,8 +184,8 @@
   background: var(--bg-card);
   color: var(--text-primary);
   font-family: var(--font-body);
-  font-size: 0.85rem;
-  padding: 8px var(--space-md);
+  font-size: var(--small);
+  padding: var(--space-sm) var(--space-md);
   outline: none;
   transition: border-color var(--duration-fast) var(--ease-out);
 }
@@ -199,13 +200,13 @@
 
 .newListSave {
   font-family: var(--font-body);
-  font-size: 0.78rem;
+  font-size: var(--tiny);
   font-weight: 600;
   padding: 8px 14px;
   border-radius: var(--radius-sm);
   border: none;
   background: var(--accent);
-  color: #fff;
+  color: var(--bg-primary);
   cursor: pointer;
   transition: opacity var(--duration-fast) var(--ease-out);
 }
@@ -216,16 +217,15 @@
 
 .listGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   gap: var(--space-sm);
 }
 
 .listCard {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
-  padding: 14px var(--space-md);
+  padding: var(--space-md);
+  gap: var(--space-12);
   border: 1px solid var(--border-light);
   border-radius: var(--radius-md);
   background: var(--bg-card);
@@ -242,32 +242,34 @@
   background: var(--bg-elevated);
 }
 
+.listIcon {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--ink);
+}
+
 .listCardInfo {
+  flex: 1;
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
 .listCardName {
-  font-size: 0.92rem;
+  font-size: var(--small);
   font-weight: 600;
   color: var(--text-primary);
 }
 
 .listCardCount {
-  font-size: 0.72rem;
+  font-size: var(--tiny);
   color: var(--text-muted);
 }
 
 .listCardArrow {
   color: var(--text-muted);
   flex-shrink: 0;
-  opacity: 0;
-  transition: opacity var(--duration-fast) var(--ease-out);
-}
-
-.listCard:hover .listCardArrow {
-  opacity: 1;
 }
 
 /* ── All Words section header ───────────── */
@@ -276,7 +278,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: var(--space-xl);
+  margin-top: var(--space-sm);
   margin-bottom: var(--space-sm);
 }
 
@@ -287,7 +289,7 @@
   align-items: center;
   gap: 4px;
   font-family: var(--font-body);
-  font-size: 0.82rem;
+  font-size: var(--tiny);
   font-weight: 500;
   color: var(--text-muted);
   background: none;
@@ -302,7 +304,7 @@
 }
 
 .renameInput {
-  font-size: 2rem;
+  font-size: var(--page-title);
   font-family: var(--font-display);
   background: transparent;
   border: none;
@@ -310,7 +312,7 @@
   color: var(--text-primary);
   outline: none;
   padding: 0;
-  width: auto;
+  width: min(100%, 15rem);
 }
 
 /* ── Word list (vertical) ───────────────── */
@@ -323,13 +325,17 @@
   overflow: hidden;
 }
 
+.wordList .wordRow:focus-visible {
+  outline-offset: -3px;
+}
+
 .wordRow {
   display: grid;
-  grid-template-columns: 140px 1fr 20px;
+  grid-template-columns: minmax(0, 30%) minmax(0, 1fr) 20px;
   align-items: center;
   gap: var(--space-md);
   width: 100%;
-  padding: 12px var(--space-md);
+  padding: var(--space-md);
   border: none;
   border-bottom: 1px solid var(--border-light);
   background: var(--bg-card);
@@ -349,16 +355,14 @@
 
 .wordRowWord {
   font-family: var(--font-display);
-  font-size: 1rem;
+  font-size: var(--body);
   color: var(--text-primary);
   line-height: 1.2;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .wordRowDef {
-  font-size: 0.82rem;
+  font-size: var(--tiny);
   color: var(--text-tertiary);
   line-height: 1.4;
   white-space: nowrap;
@@ -369,12 +373,6 @@
 .wordRowChevron {
   color: var(--text-muted);
   flex-shrink: 0;
-  opacity: 0;
-  transition: opacity var(--duration-fast) var(--ease-out);
-}
-
-.wordRow:hover .wordRowChevron {
-  opacity: 1;
 }
 
 /* ── Modal loading ───────────────────────── */
@@ -416,13 +414,13 @@
 
 .ctaBtn {
   font-family: var(--font-body);
-  font-size: 0.88rem;
+  font-size: var(--small);
   font-weight: 600;
   padding: 8px var(--space-lg);
   border-radius: var(--radius-md);
   border: none;
   background: var(--accent);
-  color: #fff;
+  color: var(--bg-primary);
   cursor: pointer;
   transition: opacity var(--duration-fast) var(--ease-out);
 }
@@ -453,19 +451,27 @@
 }
 
 @media (max-width: 720px) {
+  .listCardInfo {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-sm);
+  }
+
+  .listCardCount {
+    flex-shrink: 0;
+  }
+  .headerRight .toolBtn {
+    padding: var(--space-sm);
+  }
   .header {
+    gap: var(--space-sm);
     flex-wrap: wrap;
-    align-items: flex-start;
+    align-items: center;
   }
 
   .headerLeft {
-    flex-wrap: wrap;
-    row-gap: var(--space-xs);
-  }
-
-  .title,
-  .renameInput {
-    font-size: 1.6rem;
+    gap: var(--space-xs) var(--space-sm);
   }
 
   .renameInput {
@@ -483,11 +489,15 @@
   }
 
   .wordRow {
-    grid-template-columns: minmax(90px, 35%) 1fr 16px;
+    grid-template-columns: minmax(0, 1fr) 16px;
     gap: var(--space-sm);
   }
 
+  .wordRowDef {
+    grid-area: 2/1;
+  }
   .wordRowChevron {
-    opacity: 0.6;
+    grid-area: 1/2/3/3;
+    color: var(--text-tertiary);
   }
 }

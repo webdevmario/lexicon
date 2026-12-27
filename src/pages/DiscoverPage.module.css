@@ -1,142 +1,112 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2xl);
+  gap: var(--space-xl);
+  container-type: inline-size;
 }
 
-/* ── Hero ────────────────────────────────── */
-
-.hero {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-}
-
-.date {
-  font-size: 0.8rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--accent);
-}
-
-.title {
-  font-size: clamp(2rem, 4vw, 3rem);
-  line-height: 1.1;
-}
-
-.subtitle {
-  font-size: 1rem;
-  color: var(--text-tertiary);
-  max-width: 440px;
-  line-height: 1.55;
-}
-
-/* ── Search ──────────────────────────────── */
-
-.searchWrap {
-  max-width: 540px;
-}
-
-/* ── Sections ────────────────────────────── */
-
-.sectionHeader {
+.hero,
+.sectionHeader,
+.error {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: var(--space-md);
-}
-
-.sectionLabel {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  font-size: 0.82rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-tertiary);
-}
-
-.sectionTitle {
-  font-family: var(--font-display);
-  font-size: 1.2rem;
-  color: var(--text-primary);
-}
-
-.seeAllBtn {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  font-family: var(--font-body);
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--text-tertiary);
-  background: none;
-  border: none;
-  cursor: pointer;
-  transition: color var(--duration-fast) var(--ease-out);
-}
-
-.seeAllBtn:hover {
-  color: var(--text-primary);
-}
-
-/* ── Explore Chips ───────────────────────── */
-
-.chipGrid {
-  display: flex;
   flex-wrap: wrap;
   gap: var(--space-sm);
 }
 
-/* ── Skeleton / Loading ──────────────────── */
+.title {
+  font-size: var(--page-title);
+  letter-spacing: -0.025em;
+}
 
-.skeleton {
-  background: var(--bg-card);
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-xl);
-  padding: var(--space-xl) var(--space-2xl);
+.date,
+.shuffle,
+.error p {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-}
-
-.skeletonTitle {
-  width: 200px;
-  height: 40px;
-  background: var(--bg-secondary);
-  border-radius: var(--radius-sm);
-  animation: shimmer 1.5s ease-in-out infinite;
-}
-
-.skeletonLine {
-  width: 100%;
-  height: 16px;
-  background: var(--bg-secondary);
-  border-radius: var(--radius-sm);
-  animation: shimmer 1.5s ease-in-out infinite;
-  animation-delay: 100ms;
-}
-
-@keyframes shimmer {
-  0%,
-  100% {
-    opacity: 0.5;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-.errorText {
-  font-size: 0.9rem;
+  align-items: center;
+  gap: var(--space-sm);
   color: var(--text-tertiary);
-  padding: var(--space-lg);
+  font-size: var(--tiny);
+  font-weight: 500;
 }
 
-.wotdSection,
-.exploreSection {
-  display: flex;
-  flex-direction: column;
+.sectionHeader {
+  margin-bottom: var(--space-sm);
+}
+
+.sectionHeader h2 {
+  font-size: var(--heading);
+}
+
+.shuffle,
+.error button {
+  font: 600 var(--tiny) var(--font-body);
+  background: none;
+  color: var(--accent);
+  border: none;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+
+.shuffle:hover,
+.error button:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+
+.chipGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-12);
+}
+
+.placeholder {
+  border: 1px solid var(--border-medium);
+  background: var(--bg-card);
+  border-radius: var(--radius-xl);
+  padding: var(--space-xl);
+  min-height: 20rem;
+  color: var(--text-secondary);
+}
+
+.placeholder h2 {
+  font: 600 var(--tiny) var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking);
+}
+
+.word {
+  margin: var(--space-md) 0;
+  font: var(--page-title) var(--font-display);
+  overflow-wrap: anywhere;
+}
+
+.error {
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--error-soft);
+  border: 1px solid var(--error);
+}
+
+.error p {
+  color: var(--error);
+}
+
+@container (width < 38rem) {
+  .chipGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-sm);
+  }
+  .hero {
+    flex-direction: column-reverse;
+    align-items: start;
+    gap: var(--space-xs);
+  }
+}
+
+@media (max-width: 720px) {
+  .page {
+    gap: var(--space-lg);
+  }
 }

@@ -1,18 +1,20 @@
 import { useEffect } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Search, Sparkles, Heart, GraduationCap, BookOpen } from "lucide-react";
+import { Search, Compass, Heart, GraduationCap } from "lucide-react";
 import SearchModal from "@/components/SearchModal";
 import SyncNotice from "@/components/SyncNotice";
 import { useSearchStore } from "@/stores/searchStore";
+import { useWordStore } from "@/stores/wordStore";
 import styles from "./Shell.module.css";
 
 const NAV_ITEMS = [
-  { to: "/", icon: Sparkles, label: "Discover" },
+  { to: "/", icon: Compass, label: "Discover" },
   { to: "/saved", icon: Heart, label: "Saved" },
   { to: "/practice", icon: GraduationCap, label: "Practice" },
 ] as const;
 
 export default function Shell() {
+  const savedCount = useWordStore((s) => s.count());
   const location = useLocation();
   const navigate = useNavigate();
   const { isOpen, word, open, close } = useSearchStore();
@@ -31,7 +33,9 @@ export default function Shell() {
     const handleKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
         e.preventDefault();
-        open();
+        const dialog = document.querySelector('[role="dialog"]');
+        if (dialog) dialog.querySelector("input")?.focus();
+        else open();
       }
     };
     document.addEventListener("keydown", handleKey);
@@ -42,14 +46,14 @@ export default function Shell() {
     <div className={styles.layout}>
       <nav className={styles.sidebar}>
         <div className={styles.brand}>
-          <BookOpen size={20} strokeWidth={2.5} />
+          <img width="32" height="32" src="/favicon.svg" alt="" />
           <span className={styles.brandName}>Lexicon</span>
         </div>
 
         {/* Search trigger */}
         <button className={styles.searchTrigger} onClick={() => open()} aria-label="Look up a word">
-          <Search size={15} strokeWidth={2} />
-          <span className={styles.searchTriggerText}>Look up a word…</span>
+          <Search size={18} strokeWidth={2} />
+          <span className={styles.searchTriggerText}>Look up a word</span>
           <kbd className={styles.searchTriggerKbd}>&#8984;K</kbd>
         </button>
 
@@ -61,8 +65,13 @@ export default function Shell() {
                 end={to === "/"}
                 className={({ isActive }) => `${styles.navLink} ${isActive ? styles.active : ""}`}
               >
-                <Icon size={17} strokeWidth={2} />
+                <Icon size={20} strokeWidth={2} />
                 <span>{label}</span>
+                {to === "/saved" && savedCount > 0 && (
+                  <span className={styles.savedCount} aria-hidden="true">
+                    {savedCount}
+                  </span>
+                )}
               </NavLink>
             </li>
           ))}
